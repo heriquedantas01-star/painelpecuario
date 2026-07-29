@@ -1,0 +1,1961 @@
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E3221">
+<title>Painel Pecuário</title>
+<link rel="manifest" href="https://clay-wise-food.lovable.app/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="https://clay-wise-food.lovable.app/icon-192.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDE9DA; --paper:#F1EDDE; --ink:#2A2E22; --ink-soft:#6B664F; --line:#DCD4B9;
+    --pasture:#37573C; --pasture-dark:#1E3221; --pasture-light:#578A5D;
+    --grain:#C89B3C; --grain-dark:#7A5A1E; --grain-light:#F1DCA0;
+    --clay:#8B5A3C; --clay-dark:#5C3A24; --alert:#A64B2A; --alert-bg:#EEDDCB;
+    --warn:#B8811C; --warn-bg:#F5E7C4;
+    --ok:#3E7043; --ok-bg:#D9E5CE;
+    --clay-light:rgba(255,255,255,.78); --clay-dark-sh:rgba(120,95,55,.35);
+    --shadow-sm: 5px 5px 10px var(--clay-dark-sh), -5px -5px 10px var(--clay-light);
+    --shadow-md: 10px 10px 22px var(--clay-dark-sh), -8px -8px 18px var(--clay-light);
+    --shadow-lift: 14px 14px 30px var(--clay-dark-sh), -10px -10px 22px var(--clay-light);
+    --shadow-inset: inset 5px 5px 10px var(--clay-dark-sh), inset -5px -5px 10px var(--clay-light);
+    --shadow-inset-sm: inset 3px 3px 6px var(--clay-dark-sh), inset -3px -3px 6px var(--clay-light);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:'Inter',sans-serif;background-color:var(--bg);
+    background-image:radial-gradient(circle at 1px 1px, rgba(139,90,60,.10) 1px, transparent 0);background-size:22px 22px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 100px;}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+    background:linear-gradient(135deg,var(--pasture-dark) 0%,var(--pasture) 100%);
+    border-radius:20px;padding:22px 26px;margin-bottom:22px;box-shadow:var(--shadow-md);
+    position:relative;overflow:hidden;}
+  header::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
+    background:radial-gradient(circle,rgba(200,155,60,.22) 0%,transparent 70%);}
+  .brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1;min-width:0;}
+  .brand-icon{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:inset 2px 2px 5px rgba(0,0,0,.25),inset -2px -2px 5px rgba(255,255,255,.15);}
+  .brand-icon svg{width:26px;height:26px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0;color:#FBF9F2;letter-spacing:-0.01em;}
+  header p{margin:3px 0 0;color:#D9E3D2;font-size:13px;}
+  .offline-flag{font-size:11px;color:var(--pasture-dark);background:rgba(255,255,255,.92);
+    border-radius:20px;padding:4px 11px;margin-top:9px;display:inline-flex;align-items:center;gap:6px;font-weight:600;}
+  .offline-flag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pasture-light);}
+  .offline-flag.err::before{background:var(--alert);}
+  .header-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;position:relative;z-index:1;}
+  .install-btn{display:none;font-size:12px;font-weight:600;background:var(--grain-light);color:var(--pasture-dark);
+    border:none;padding:7px 14px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow-sm);}
+  .install-btn.show{display:inline-flex;align-items:center;gap:6px;}
+  nav{display:flex;gap:6px;margin-bottom:0;flex-wrap:wrap;}
+  nav button{display:flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    background:var(--bg);border:none;padding:11px 16px 12px;border-radius:14px 14px 0 0;cursor:pointer;color:var(--ink-soft);
+    transition:background .15s ease,color .15s ease,transform .1s ease;position:relative;top:1px;}
+  nav button:hover{color:var(--pasture-dark);}
+  nav button.active{background:var(--paper);color:var(--pasture-dark);
+    box-shadow:4px -2px 10px var(--clay-dark-sh),-4px -2px 10px var(--clay-light);}
+  nav button:focus-visible{outline:3px solid var(--pasture-light);outline-offset:-3px;}
+  nav button svg{width:15px;height:15px;flex-shrink:0;}
+  .panel{display:none;background:var(--paper);border-radius:6px 26px 26px 26px;padding:26px;box-shadow:var(--shadow-md);}
+  .panel.active{display:block;animation:fadein .2s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin:0 0 4px;color:var(--pasture-dark);display:flex;align-items:center;gap:6px;}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;margin:0 0 8px;color:var(--pasture-dark);}
+  h4{font-family:'Fraunces',serif;font-weight:600;font-size:14px;margin:0 0 8px;color:var(--pasture-dark);}
+  .sub{color:var(--ink-soft);font-size:13px;margin:0 0 16px;line-height:1.5;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end;}
+  label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;}
+  input,select,textarea{font-family:'Inter',sans-serif;font-size:14px;padding:10px 12px;border:none;border-radius:12px;
+    background:var(--bg);color:var(--ink);box-shadow:var(--shadow-inset-sm);transition:box-shadow .15s ease;width:100%;}
+  input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--shadow-inset-sm),0 0 0 3px rgba(87,138,93,.35);}
+  input[type="checkbox"]{width:auto;box-shadow:none;}
+  .field{flex:1;min-width:150px;}
+  .field.sm{flex:0 0 110px;min-width:100px;}
+  button.action{font-family:'Inter',sans-serif;font-weight:600;font-size:14px;color:#fff;background:var(--pasture);
+    border:none;border-radius:14px;padding:11px 22px;cursor:pointer;box-shadow:6px 6px 12px var(--clay-dark-sh),-4px -4px 10px rgba(255,255,255,.25);
+    transition:background .15s ease,transform .1s ease;}
+  button.action:hover{background:var(--pasture-dark);transform:translateY(-1px);}
+  button.action:active{transform:translateY(1px);box-shadow:inset 3px 3px 8px rgba(0,0,0,.3);}
+  button.action:focus-visible{outline:3px solid var(--grain-light);outline-offset:2px;}
+  button.secondary{font-family:'Inter',sans-serif;font-weight:600;font-size:13px;color:var(--pasture-dark);
+    background:var(--paper);border:none;border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:var(--shadow-sm);}
+  button.secondary:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);}
+  button.ghost{background:var(--paper);border:none;color:var(--ink-soft);border-radius:10px;padding:6px 11px;
+    font-size:12px;cursor:pointer;box-shadow:3px 3px 7px var(--clay-dark-sh),-3px -3px 7px var(--clay-light);
+    transition:all .15s ease;font-weight:600;}
+  button.ghost:hover{color:var(--pasture-dark);transform:translateY(-1px);}
+  button.ghost.danger:hover{color:var(--alert);}
+  button.ghost:focus-visible{outline:2px solid var(--pasture-light);outline-offset:1px;}
+  .lote-card,.hist-card,.animal-card{border-radius:20px;padding:16px 18px;margin-bottom:12px;
+    background:var(--paper);box-shadow:var(--shadow-sm);transition:box-shadow .2s ease,transform .2s ease;}
+  .lote-card:hover,.hist-card:hover{box-shadow:var(--shadow-md);}
+  .lote-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .lote-head b{font-family:'Fraunces',serif;font-size:16px;color:var(--pasture-dark);}
+  .lote-meta{font-size:11.5px;color:var(--ink-soft);}
+  .tag{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:8px 12px;margin:4px 5px 4px 0;
+    background:var(--bg);font-size:13px;box-shadow:var(--shadow-inset-sm);flex-wrap:wrap;}
+  .tag .brinco{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--clay-dark);}
+  .tag .peso{font-family:'IBM Plex Mono',monospace;color:var(--pasture-dark);font-weight:500;}
+  .tag .gmd{font-size:11px;color:var(--ok);font-weight:600;}
+  .tag .stale{font-size:11px;color:var(--warn);font-weight:600;}
+  .tag .saude-badge{font-size:11px;color:var(--grain-dark);font-weight:600;}
+  .empty{color:var(--ink-soft);font-size:13px;font-style:italic;padding:22px 16px;text-align:center;
+    background:var(--bg);border-radius:16px;box-shadow:var(--shadow-inset-sm);}
+  .empty svg{width:34px;height:34px;color:var(--line);margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;}
+  .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0;}
+  .resumo-box{background:var(--bg);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow-inset-sm);}
+  .resumo-box b{display:block;font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--grain-dark);}
+  .resumo-box span{font-size:11px;color:var(--ink-soft);}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px;}
+  .kpi{background:var(--paper);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm);
+    display:flex;flex-direction:column;gap:4px;}
+  .kpi .label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;font-weight:600;}
+  .kpi .value{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--pasture-dark);}
+  .kpi .sub-value{font-size:11.5px;color:var(--ink-soft);}
+  .kpi.warn{background:var(--warn-bg);}
+  .kpi.warn .value{color:var(--warn);}
+  .kpi.alert{background:var(--alert-bg);}
+  .kpi.alert .value{color:var(--alert);}
+  .kpi.ok{background:var(--ok-bg);}
+  .kpi.ok .value{color:var(--ok);}
+  .opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+  .opcao-card{background:var(--paper);border-radius:22px;padding:20px 20px;box-shadow:var(--shadow-sm);}
+  .opcao-card.mais-barata{box-shadow:var(--shadow-md),0 0 0 2.5px var(--pasture);}
+  .opcao-card.falha{box-shadow:var(--shadow-sm),0 0 0 2px var(--alert);}
+  .opcao-card h3{display:flex;align-items:center;gap:8px;justify-content:space-between;}
+  .badge-barata{font-size:10px;background:var(--pasture);color:#fff;border-radius:20px;padding:3px 9px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .badge-falha{font-size:10px;background:var(--alert);color:#fff;border-radius:20px;padding:3px 9px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .tagline{font-size:12px;color:var(--ink-soft);margin-bottom:10px;}
+  .ingrediente-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;
+    border-bottom:1px solid var(--line);font-size:13px;gap:8px;}
+  .ingrediente-row:last-of-type{border-bottom:none;}
+  .ingrediente-row .qtd{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--pasture-dark);white-space:nowrap;}
+  .ingrediente-row .custo{font-size:11px;color:var(--ink-soft);}
+  .grupo-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--grain-dark);margin:12px 0 3px;font-weight:700;}
+  .grupo-label:first-child{margin-top:0;}
+  .custo-total{margin-top:12px;padding-top:11px;border-top:2px solid var(--grain-light);
+    display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;font-weight:700;color:var(--pasture-dark);}
+  .custo-total .valor{font-family:'IBM Plex Mono',monospace;font-size:17px;}
+  .note{background:var(--alert-bg);border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--clay-dark);
+    margin-top:14px;line-height:1.5;box-shadow:inset 3px 3px 7px rgba(120,60,20,.12);}
+  .note.warn{background:var(--warn-bg);color:var(--grain-dark);}
+  .note.ok{background:var(--ok-bg);color:var(--pasture-dark);}
+  .note ul{margin:6px 0 0 18px;padding:0;}
+  .disclaimer{background:linear-gradient(135deg,#FBF6DC,#F5E7C4);border-radius:14px;padding:12px 16px;
+    font-size:12.5px;color:var(--grain-dark);margin-bottom:14px;line-height:1.5;
+    box-shadow:inset 3px 3px 7px rgba(180,130,30,.15);border-left:4px solid var(--grain);}
+  .disclaimer b{color:var(--pasture-dark);}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+  .toolbar .field{margin:0;}
+  .toolbar input[type="search"]{padding-left:34px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B664F' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m21 21-4.3-4.3'/></svg>");background-repeat:no-repeat;background-position:10px center;background-size:16px;}
+  table.data{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border-radius:18px;
+    overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:16px;}
+  table.data th,table.data td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;}
+  table.data th{color:#fff;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--pasture);cursor:pointer;user-select:none;}
+  table.data th.sort-asc::after{content:" ▲";font-size:9px;}
+  table.data th.sort-desc::after{content:" ▼";font-size:9px;}
+  table.data tbody tr:nth-child(even){background:var(--bg);}
+  table.data tbody tr:hover{background:#F1E9D2;}
+  table.data tbody tr:last-child td{border-bottom:none;}
+  table.data td.num{font-family:'IBM Plex Mono',monospace;color:var(--pasture-dark);text-align:right;}
+  table.data input{padding:6px 8px;font-size:13px;}
+  table.data tr.arquivado{opacity:.55;}
+  .saude-tipo{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;
+    background:var(--pasture);color:#fff;margin-right:8px;text-transform:uppercase;letter-spacing:.02em;}
+  .saude-tipo.vac{background:var(--pasture);}
+  .saude-tipo.verm{background:var(--grain-dark);}
+  .saude-tipo.doe{background:var(--alert);}
+  .saude-tipo.out{background:var(--clay);}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+  .status-dot.ok{background:var(--ok);}
+  .status-dot.warn{background:var(--warn);}
+  .status-dot.alert{background:var(--alert);}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(20,18,10,.55);backdrop-filter:blur(3px);display:none;
+    align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal-backdrop.show{display:flex;animation:fadein .15s ease;}
+  .modal-box{background:var(--paper);border-radius:24px;padding:24px 26px;max-width:560px;width:100%;
+    box-shadow:var(--shadow-lift);position:relative;animation:modalpop .2s ease;max-height:90vh;overflow-y:auto;}
+  @keyframes modalpop{from{opacity:0;transform:scale(.96) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  .modal-box h3{font-family:'Fraunces',serif;margin:0 0 4px;color:var(--pasture-dark);font-size:17px;}
+  .modal-close{position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;
+    background:var(--bg);border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);line-height:1;
+    display:flex;align-items:center;justify-content:center;}
+  .modal-close:hover{background:var(--alert-bg);color:var(--alert);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;}
+  .chart-svg{width:100%;height:auto;margin-top:6px;}
+  .toast-wrap{position:fixed;bottom:20px;right:20px;z-index:110;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:calc(100vw - 40px);}
+  .toast{display:flex;align-items:center;gap:8px;background:var(--pasture-dark);color:#fff;font-size:13px;font-weight:600;
+    padding:11px 16px;border-radius:12px;box-shadow:var(--shadow-lift);animation:toastin .25s ease;}
+  .toast.err{background:var(--alert);}
+  .toast.warn{background:var(--warn);color:#fff;}
+  .toast.info{background:var(--clay-dark);}
+  .toast svg{width:15px;height:15px;flex-shrink:0;color:var(--grain-light);}
+  @keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .icon-inline{width:17px;height:17px;flex-shrink:0;vertical-align:-3px;color:var(--grain-dark);}
+  .backup-box{background:var(--paper);border-radius:20px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow-sm);}
+  .backup-box .row{margin-bottom:0;}
+  .backup-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .backup-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;
+    background:var(--bg);border-radius:12px;font-size:12.5px;box-shadow:var(--shadow-inset-sm);flex-wrap:wrap;}
+  .backup-item .meta{color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .receita-config{background:var(--paper);border-radius:20px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-sm);}
+  .timeline{position:relative;padding-left:20px;margin-top:8px;}
+  .timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .timeline-item{position:relative;padding:6px 0 10px;font-size:13px;}
+  .timeline-item::before{content:"";position:absolute;left:-18px;top:10px;width:10px;height:10px;border-radius:50%;
+    background:var(--pasture);box-shadow:0 0 0 3px var(--paper);}
+  .timeline-item.saude::before{background:var(--grain);}
+  .timeline-item .data{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);margin-right:8px;}
+  .actions-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  #print-area{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #print-area,#print-area *{visibility:visible;}
+    #print-area{display:block;position:absolute;left:0;top:0;width:100%;padding:10px;background:#fff;color:#000;}
+    #print-area h2,#print-area h3{font-family:Georgia,serif;color:#000;}
+  }
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 100px;}
+    header{flex-direction:column;padding:18px 20px;}
+    .header-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap;}
+    nav button span.label{display:none;}
+    nav button{padding:10px 12px;}
+    .panel{padding:20px 16px;border-radius:6px 20px 20px 20px;}
+    h1{font-size:22px;}
+    table.data th,table.data td{padding:8px 6px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C9 5 7 8 7 11a5 5 0 0010 0c0-3-2-6-5-9z" fill="#F1DCA0"></path>
+          <path d="M12 22v-9" stroke="#FBF9F2" stroke-width="1.4" stroke-linecap="round"></path>
+          <path d="M12 15c-1.8 0-3.2-1-3.6-2.4M12 18c1.6 0 2.9-.9 3.4-2.1" stroke="#FBF9F2" stroke-width="1.2" stroke-linecap="round" fill="none"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>Painel Pecuário</h1>
+        <p>Gestão de rebanho, sanidade, formulação e financeiro</p>
+        <span class="offline-flag" id="offline-flag">Funciona offline — dados salvos neste navegador</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="install-btn show" id="install-btn" type="button" aria-label="Instalar aplicativo">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        Instalar
+      </button>
+    </div>
+  </header>
+
+  <nav role="tablist" aria-label="Seções do painel">
+    <button class="active" data-panel="dashboard" role="tab" data-manus_clickable="true" data-manus_click_id="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg><span class="label">Painel</span></button>
+    <button data-panel="rebanho" role="tab" data-manus_clickable="true" data-manus_click_id="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M10 20v-6h4v6"></path></svg><span class="label">Rebanho</span></button>
+    <button data-panel="sanidade" role="tab" data-manus_clickable="true" data-manus_click_id="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg><span class="label">Sanidade</span></button>
+    <button data-panel="racao" role="tab" data-manus_clickable="true" data-manus_click_id="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14l-1.5 13a3 3 0 0 1-3 2.6h-5a3 3 0 0 1-3-2.6L5 3z"></path><path d="M4 3h16"></path></svg><span class="label">Ração</span></button>
+    <button data-panel="ingredientes" role="tab" data-manus_clickable="true" data-manus_click_id="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 8c0 3 3 4 7 4s7-1 7-4M5 8c0-2 3-4 7-4s7 2 7 4"></path></svg><span class="label">Ingredientes</span></button>
+    <button data-panel="historico" role="tab" data-manus_clickable="true" data-manus_click_id="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg><span class="label">Histórico</span></button>
+    <button data-panel="backup" role="tab" data-manus_clickable="true" data-manus_click_id="7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"></path><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path></svg><span class="label">Backup</span></button>
+  </nav>
+
+  <div class="panel active" id="panel-dashboard" role="tabpanel">
+    <h2>Visão geral</h2>
+    <p class="sub">Resumo do rebanho, alertas e custos estimados. Tudo calculado a partir dos dados do próprio aparelho.</p>
+    <div class="kpi-grid" id="dash-kpis"><div class="kpi"><span class="label">Total de animais</span><span class="value">0</span><span class="sub-value">0 lote(s)</span></div><div class="kpi"><span class="label">Peso médio</span><span class="value">0,00 kg</span><span class="sub-value">0 com peso</span></div><div class="kpi ok"><span class="label">Vacinas vencidas</span><span class="value">0</span><span class="sub-value">aplicações em atraso</span></div><div class="kpi ok"><span class="label">Vencendo em 7 dias</span><span class="value">0</span><span class="sub-value">próximas aplicações</span></div><div class="kpi ok"><span class="label">Sem pesagem 60d+</span><span class="value">0</span><span class="sub-value">animais</span></div><div class="kpi"><span class="label">Registros sanitários</span><span class="value">0</span><span class="sub-value">no total</span></div><div class="kpi"><span class="label">Custo última formulação</span><span class="value">R$ 0,00</span><span class="sub-value">por dia</span></div></div>
+    <h3>Alertas</h3>
+    <div id="dash-alertas"><div class="note ok">Tudo em ordem — nenhum alerta no momento.</div></div>
+    <h3 style="margin-top:20px;">Evolução do peso médio</h3>
+    <div id="dash-chart"><div class="empty">Registre pesagens em pelo menos dois meses diferentes para ver a evolução.</div></div>
+  </div>
+
+  <div class="panel" id="panel-rebanho" role="tabpanel">
+    <h2>Novo lote</h2>
+    <p class="sub">Um lote agrupa animais com características parecidas, para facilitar o manejo.</p>
+    <div class="row">
+      <div class="field"><label for="lote-nome">Nome do lote</label><input id="lote-nome" placeholder="Ex: Lote das novilhas" maxlength="60"></div>
+      <button class="action" id="btn-criar-lote">+ Adicionar lote</button>
+    </div>
+
+    <h2>Animais</h2>
+    <p class="sub">Cadastre um animal dentro de um lote e registre o peso sempre que pesar.</p>
+    <div class="row">
+      <div class="field"><label for="animal-lote">Lote</label><select id="animal-lote"><option value="">Cadastre um lote primeiro</option></select></div>
+      <div class="field"><label for="animal-brinco">Brinco / identificação</label><input id="animal-brinco" placeholder="Ex: 014" maxlength="30"></div>
+      <div class="field"><label for="animal-categoria">Categoria</label>
+        <select id="animal-categoria">
+          <option value="bezerro">Bezerro(a) lactente</option>
+          <option value="novilha">Novilha / garrote</option>
+          <option value="vaca_lactacao">Vaca em lactação</option>
+          <option value="vaca_seca">Vaca seca / gestante</option>
+          <option value="boi_terminacao">Boi em terminação</option>
+        </select>
+      </div>
+      <div class="field sm"><label for="animal-peso">Peso (kg)</label><input id="animal-peso" type="number" min="0" max="2000" step="0.1" placeholder="Ex: 210"></div>
+      <button class="action" id="btn-criar-animal">+ Adicionar</button>
+    </div>
+
+    <h2>Lotes cadastrados</h2>
+    <div class="toolbar">
+      <div class="field"><input type="search" id="busca-rebanho" placeholder="Buscar por brinco, lote ou categoria…" aria-label="Buscar no rebanho"></div>
+      <select id="ordem-rebanho" aria-label="Ordenar">
+        <option value="nome">Ordenar por nome do lote</option>
+        <option value="tam">Ordenar por tamanho</option>
+      </select>
+    </div>
+    <div id="lista-lotes"><div class="empty">Nenhum lote cadastrado ainda.</div></div>
+  </div>
+
+  <div class="panel" id="panel-sanidade" role="tabpanel">
+    <h2>Controle sanitário</h2>
+    <p class="sub">Registre vacinas, vermifugação e outras ocorrências. Informe a próxima aplicação para receber alertas automáticos.</p>
+    <div class="row">
+      <div class="field"><label for="saude-animal">Animal</label><select id="saude-animal"><option value="">Cadastre um animal primeiro</option></select></div>
+      <div class="field"><label for="saude-tipo">Tipo</label>
+        <select id="saude-tipo">
+          <option value="Vacina">Vacina</option>
+          <option value="Vermifugação">Vermifugação</option>
+          <option value="Doença / tratamento">Doença / tratamento</option>
+          <option value="Medicação">Medicação</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="field"><label for="saude-descricao">Descrição</label><input id="saude-descricao" placeholder="Ex: Vacina febre aftosa" maxlength="120"></div>
+      <div class="field sm"><label for="saude-data">Data</label><input id="saude-data" type="date"></div>
+      <div class="field sm"><label for="saude-proxima">Próxima</label><input id="saude-proxima" type="date" title="Data da próxima aplicação (opcional)"></div>
+      <div class="field sm"><label for="saude-carencia">Carência (dias)</label><input id="saude-carencia" type="number" min="0" max="365" step="1" placeholder="0"></div>
+      <button class="action" id="btn-registrar-saude">+ Registrar</button>
+    </div>
+    <h3>Próximas aplicações</h3>
+    <div id="lista-proximas"><div class="empty">Nenhuma próxima aplicação cadastrada.</div></div>
+    <h3 style="margin-top:20px;">Histórico do animal selecionado</h3>
+    <div id="lista-saude"><div class="empty">Nenhum registro para este animal.</div></div>
+  </div>
+
+  <div class="panel" id="panel-racao" role="tabpanel">
+    <h2>Formulação de ração</h2>
+    <p class="sub">Informe o peso do animal e o ganho de peso esperado por dia. O app monta duas opções balanceadas, verificando limites nutricionais e de inclusão por ingrediente.</p>
+    <div class="disclaimer">
+      <b>Aviso importante:</b> esta ferramenta fornece estimativas para apoio ao manejo e <b>não substitui</b> a formulação realizada por um médico-veterinário ou zootecnista.
+    </div>
+    <div class="row">
+      <div class="field"><label for="racao-alvo">Animal ou categoria</label><select id="racao-alvo"><optgroup label="Por categoria"><option value="cat:bezerro">Bezerro(a) lactente (até 6 meses)</option><option value="cat:novilha">Novilha / garrote (6 a 24 meses)</option><option value="cat:vaca_lactacao">Vaca em lactação</option><option value="cat:vaca_seca">Vaca seca / gestante</option><option value="cat:boi_terminacao">Boi em terminação (engorda)</option></optgroup></select></div>
+      <div class="field sm"><label for="racao-peso">Peso (kg)</label><input id="racao-peso" type="number" min="1" max="2000" step="1" placeholder="Ex: 220"></div>
+      <div class="field sm"><label for="racao-gpd">GPD (kg/dia)</label><input id="racao-gpd" type="number" min="0" max="3" step="0.05" placeholder="Ex: 0,60"></div>
+    </div>
+
+    <div class="receita-config">
+      <h4>Ingredientes da opção 1</h4>
+      <div class="row">
+        <div class="field"><label>Volumoso</label><select id="rec0-volumoso"><option value="silagem_milho">Silagem de milho</option><option value="capim_feno">Feno de gramínea</option></select></div>
+        <div class="field"><label>Concentrado A</label><select id="rec0-c1"><option value="milho">Milho moído</option><option value="farelo_soja">Farelo de soja</option><option value="farelo_trigo">Farelo de trigo</option><option value="farelo_algodao">Farelo de algodão</option></select></div>
+        <div class="field"><label>Concentrado B</label><select id="rec0-c2"><option value="milho">Milho moído</option><option value="farelo_soja">Farelo de soja</option><option value="farelo_trigo">Farelo de trigo</option><option value="farelo_algodao">Farelo de algodão</option></select></div>
+      </div>
+      <h4>Ingredientes da opção 2</h4>
+      <div class="row" style="margin-bottom:0;">
+        <div class="field"><label>Volumoso</label><select id="rec1-volumoso"><option value="silagem_milho">Silagem de milho</option><option value="capim_feno">Feno de gramínea</option></select></div>
+        <div class="field"><label>Concentrado A</label><select id="rec1-c1"><option value="milho">Milho moído</option><option value="farelo_soja">Farelo de soja</option><option value="farelo_trigo">Farelo de trigo</option><option value="farelo_algodao">Farelo de algodão</option></select></div>
+        <div class="field"><label>Concentrado B</label><select id="rec1-c2"><option value="milho">Milho moído</option><option value="farelo_soja">Farelo de soja</option><option value="farelo_trigo">Farelo de trigo</option><option value="farelo_algodao">Farelo de algodão</option></select></div>
+      </div>
+    </div>
+
+    <button class="action" id="btn-calcular">Calcular formulação →</button>
+    <div id="racao-resultado"></div>
+  </div>
+
+  <div class="panel" id="panel-ingredientes" role="tabpanel">
+    <h2>Ingredientes disponíveis</h2>
+    <p class="sub">Edite preços e valores nutricionais. Ingredientes arquivados não aparecem na formulação, mas ficam guardados para reativação.</p>
+    <div class="toolbar">
+      <div class="field"><input type="search" id="busca-ingredientes" placeholder="Buscar ingrediente…" aria-label="Buscar ingredientes"></div>
+      <select id="filtro-ingredientes-tipo" aria-label="Filtrar por tipo">
+        <option value="">Todos os tipos</option>
+        <option value="volumoso">Volumoso</option>
+        <option value="concentrado">Concentrado</option>
+        <option value="mineral">Mineral</option>
+        <option value="suplemento">Suplemento</option>
+        <option value="aditivo">Aditivo</option>
+        <option value="nucleo">Núcleo</option>
+      </select>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;text-transform:none;letter-spacing:normal;color:var(--ink);">
+        <input type="checkbox" id="mostrar-arquivados"> mostrar arquivados
+      </label>
+    </div>
+    <div id="tabela-ingredientes-wrap"><table class="data"><thead><tr><th>Ingrediente</th><th>Tipo</th><th>PB %</th><th>NDT %</th><th>FDN %</th><th>MS %</th><th>Preço R$/kg</th><th></th></tr></thead><tbody><tr class=""><td title="">Milho moído</td><td>Concentrado</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="milho" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="milho" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="milho" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="milho" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="milho" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="milho">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="milho">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="milho">remover</button></td></tr><tr class=""><td title="">Farelo de soja</td><td>Concentrado</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_soja" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_soja" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_soja" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_soja" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="farelo_soja" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="farelo_soja">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="farelo_soja">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="farelo_soja">remover</button></td></tr><tr class=""><td title="">Farelo de trigo</td><td>Concentrado</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_trigo" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_trigo" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_trigo" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_trigo" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="farelo_trigo" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="farelo_trigo">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="farelo_trigo">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="farelo_trigo">remover</button></td></tr><tr class=""><td title="Contém gossipol — limite ≤20%">Farelo de algodão</td><td>Concentrado</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_algodao" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_algodao" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_algodao" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="farelo_algodao" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="farelo_algodao" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="farelo_algodao">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="farelo_algodao">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="farelo_algodao">remover</button></td></tr><tr class=""><td title="">Silagem de milho</td><td>Volumoso</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="silagem_milho" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="silagem_milho" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="silagem_milho" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="silagem_milho" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="silagem_milho" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="silagem_milho">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="silagem_milho">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="silagem_milho">remover</button></td></tr><tr class=""><td title="">Feno de gramínea</td><td>Volumoso</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="capim_feno" data-campo="pb"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="capim_feno" data-campo="ndt"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="capim_feno" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="capim_feno" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="capim_feno" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="capim_feno">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="capim_feno">duplicar</button> <button class="ghost danger" data-act="del-ing" data-id="capim_feno">remover</button></td></tr><tr class=""><td title="Obrigatório na dieta">Sal mineral</td><td>Mineral</td><td class="num">—</td><td class="num">—</td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="sal_mineral" data-campo="fdn"></td><td class="num"><input type="number" min="0" max="100" step="0.5" data-act="ing-num" data-id="sal_mineral" data-campo="ms"></td><td class="num"><input type="number" min="0" max="9999" step="0.01" data-act="ing-num" data-id="sal_mineral" data-campo="preco"></td><td><button class="ghost" data-act="toggle-arq" data-id="sal_mineral">arquivar</button> <button class="ghost" data-act="dup-ing" data-id="sal_mineral">duplicar</button></td></tr></tbody></table></div>
+    <h4>Adicionar ingrediente</h4>
+    <div class="row">
+      <div class="field"><label>Nome</label><input id="ing-nome" placeholder="Ex: Torta de mamona" maxlength="60"></div>
+      <div class="field"><label>Tipo</label>
+        <select id="ing-tipo">
+          <option value="volumoso">Volumoso</option>
+          <option value="concentrado" selected="">Concentrado</option>
+          <option value="mineral">Mineral</option>
+          <option value="suplemento">Suplemento</option>
+          <option value="aditivo">Aditivo</option>
+          <option value="nucleo">Núcleo</option>
+        </select>
+      </div>
+      <div class="field sm"><label>PB (%)</label><input id="ing-pb" type="number" min="0" max="100" step="0.5" placeholder="30"></div>
+      <div class="field sm"><label>NDT (%)</label><input id="ing-ndt" type="number" min="0" max="100" step="0.5" placeholder="70"></div>
+      <div class="field sm"><label>FDN (%)</label><input id="ing-fdn" type="number" min="0" max="100" step="0.5" placeholder="40"></div>
+      <div class="field sm"><label>MS (%)</label><input id="ing-ms" type="number" min="0" max="100" step="0.5" placeholder="88"></div>
+      <div class="field sm"><label>Preço R$/kg</label><input id="ing-preco" type="number" min="0" max="9999" step="0.01" placeholder="1,50"></div>
+      <button class="action" id="btn-add-ingrediente">+ Adicionar</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-historico" role="tabpanel">
+    <h2>Formulações salvas</h2>
+    <p class="sub">Formulações calculadas e guardadas para consulta posterior, mesmo sem internet.</p>
+    <div class="toolbar">
+      <div class="field"><input type="search" id="busca-historico" placeholder="Buscar por animal, categoria ou data…" aria-label="Buscar no histórico"></div>
+    </div>
+    <div id="lista-historico"><div class="empty">Nenhuma formulação salva. Calcule na aba Ração e clique em "Salvar no histórico".</div></div>
+  </div>
+
+  <div class="panel" id="panel-backup" role="tabpanel">
+    <h2>Backup e restauração</h2>
+    <p class="sub">Baixe um arquivo com todos os seus dados ou restaure de uma versão salva automaticamente. O app faz backup a cada alteração e mantém as últimas 5 versões neste aparelho.</p>
+    <div class="backup-box">
+      <h4>Exportar / importar</h4>
+      <div class="row">
+        <button class="secondary" id="btn-exportar">Exportar dados (.json)</button>
+        <button class="secondary" id="btn-importar">Importar arquivo…</button>
+        <input type="file" id="importar-arquivo" accept="application/json" hidden="">
+      </div>
+    </div>
+    <div class="backup-box">
+      <h4>Backups automáticos</h4>
+      <p class="sub" style="margin-bottom:8px;">Restaure uma versão anterior caso algo tenha sido apagado por engano.</p>
+      <div class="backup-list" id="lista-backups"><div class="empty">Ainda sem backups automáticos. Faça uma alteração e um backup será criado.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-generic" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="Fechar">×</button>
+    <h3 id="modal-title">Título</h3>
+    <p class="sub" id="modal-desc"></p>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+<div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// CONSTANTES
+// ============================================================
+const CATEGORIAS = {
+  bezerro:        { nome:"Bezerro(a) lactente (até 6 meses)", fatorCMS:2.5, volumosoFracBase:0.40, volMin:0.20, volMax:0.60, pbBase:18, ndtBase:75, gpdRef:0.6, pesoRef:100, salBase:30 },
+  novilha:        { nome:"Novilha / garrote (6 a 24 meses)",  fatorCMS:2.3, volumosoFracBase:0.70, volMin:0.50, volMax:0.85, pbBase:14, ndtBase:65, gpdRef:0.5, pesoRef:250, salBase:50 },
+  vaca_lactacao:  { nome:"Vaca em lactação",                  fatorCMS:3.2, volumosoFracBase:0.55, volMin:0.40, volMax:0.70, pbBase:16, ndtBase:70, gpdRef:0.3, pesoRef:450, salBase:90 },
+  vaca_seca:      { nome:"Vaca seca / gestante",              fatorCMS:2.0, volumosoFracBase:0.80, volMin:0.60, volMax:0.90, pbBase:10, ndtBase:55, gpdRef:0.3, pesoRef:420, salBase:50 },
+  boi_terminacao: { nome:"Boi em terminação (engorda)",       fatorCMS:2.4, volumosoFracBase:0.45, volMin:0.20, volMax:0.60, pbBase:12, ndtBase:72, gpdRef:1.0, pesoRef:380, salBase:60 },
+};
+
+// Limites de inclusão baseados em CQBAL/Rostagno e boas práticas
+const LIMITES_INCLUSAO = {
+  milho:          { max:0.65, min:0 },
+  farelo_soja:    { max:0.35, min:0 },
+  farelo_algodao: { max:0.20, min:0 },
+  farelo_trigo:   { max:0.40, min:0 },
+  ureia:          { max:0.01, min:0 },
+  silagem_milho:  { max:0.70, min:0 },
+  capim_feno:     { max:0.85, min:0.10 },
+  sal_mineral:    { max:0.02, min:0.003 },
+};
+
+const INGREDIENTES_PADRAO = {
+  milho:          { nome:"Milho moído",        tipo:"concentrado", pb:9,  ndt:87, fdn:12, ms:88, preco:1.20, obs:"", arquivado:false },
+  farelo_soja:    { nome:"Farelo de soja",     tipo:"concentrado", pb:45, ndt:82, fdn:14, ms:89, preco:2.80, obs:"", arquivado:false },
+  farelo_trigo:   { nome:"Farelo de trigo",    tipo:"concentrado", pb:16, ndt:70, fdn:42, ms:88, preco:1.50, obs:"", arquivado:false },
+  farelo_algodao: { nome:"Farelo de algodão",  tipo:"concentrado", pb:38, ndt:73, fdn:28, ms:90, preco:1.80, obs:"Contém gossipol — limite ≤20%", arquivado:false },
+  silagem_milho:  { nome:"Silagem de milho",   tipo:"volumoso",    pb:8,  ndt:65, fdn:48, ms:33, preco:0.35, obs:"", arquivado:false },
+  capim_feno:     { nome:"Feno de gramínea",   tipo:"volumoso",    pb:8,  ndt:55, fdn:65, ms:87, preco:0.45, obs:"", arquivado:false },
+  sal_mineral:    { nome:"Sal mineral",        tipo:"mineral",     pb:0,  ndt:0,  fdn:0,  ms:98, preco:4.50, obs:"Obrigatório na dieta", arquivado:false, protegido:true },
+};
+const RECEITAS_PADRAO = [
+  { volumoso:'silagem_milho', c1:'milho', c2:'farelo_soja' },
+  { volumoso:'capim_feno',    c1:'farelo_trigo', c2:'farelo_algodao' },
+];
+
+const CHAVES = {
+  lotes:'painel_pecuario_lotes',
+  animais:'painel_pecuario_animais',
+  historico:'painel_pecuario_historico',
+  ingredientes:'painel_pecuario_ingredientes',
+  receitas:'painel_pecuario_receitas',
+  backups:'painel_pecuario_backups_auto',
+};
+
+const TIPO_LABEL = {volumoso:'Volumoso',concentrado:'Concentrado',mineral:'Mineral',suplemento:'Suplemento',aditivo:'Aditivo',nucleo:'Núcleo'};
+
+// ============================================================
+// ESTADO
+// ============================================================
+const State = {
+  lotes:[], animais:[], historico:[], ingredientes:{}, receitaConfig:[],
+  storageOk:true, ultimoCalculo:null, sortRebanho:'nome',
+  buscaRebanho:'', buscaIngredientes:'', filtroIngTipo:'', mostrarArquivados:false, buscaHistorico:'',
+  saudeAnimalAtual:'',
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+const Storage = {
+  testar(){
+    try{ const c='__t__'; localStorage.setItem(c,'1'); localStorage.removeItem(c); return true; }
+    catch(e){ return false; }
+  },
+  ler(chave, padrao){
+    try{ const raw = localStorage.getItem(chave); return raw ? JSON.parse(raw) : padrao; }
+    catch(e){ console.error('ler',chave,e); return padrao; }
+  },
+  gravar(chave, valor){
+    try{ 
+      localStorage.setItem(chave, JSON.stringify(valor)); 
+      return true; 
+    } catch(e){
+      console.error('gravar', chave, e);
+      if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+        // Tenta liberar espaço removendo backups antigos
+        const backups = Storage.ler(CHAVES.backups, []);
+        if (backups.length > 0) {
+          console.warn('Espaço insuficiente. Removendo backups antigos...');
+          Storage.limparBackups(1); // Remove o mais antigo
+          return Storage.gravar(chave, valor); // Tenta novamente
+        }
+      }
+      UI.toast('Não foi possível salvar. O armazenamento está cheio.','err');
+      return false;
+    }
+  },
+  limparBackups(qtd = 99){
+    try {
+      let backups = Storage.ler(CHAVES.backups, []);
+      if (backups.length > 0) {
+        backups.splice(-qtd);
+        localStorage.setItem(CHAVES.backups, JSON.stringify(backups));
+      }
+    } catch(e) { console.error('limparBackups', e); }
+  },
+};
+
+// ============================================================
+// UTIL
+// ============================================================
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
+const numOr = (v, fallback) => { const n=parseFloat(v); return isNaN(n) ? fallback : n; };
+const fmt = (v) => (typeof v==='number' ? v.toFixed(2).replace('.',',') : '—');
+const fmt1 = (v) => (typeof v==='number' ? v.toFixed(1).replace('.',',') : '—');
+const fmtMoeda = (v) => 'R$ ' + (typeof v==='number' ? v.toFixed(2).replace('.',',') : '0,00');
+const hoje = () => new Date().toISOString().slice(0,10);
+const diasEntre = (a,b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+const nomeCategoria = (cat) => CATEGORIAS[cat] ? CATEGORIAS[cat].nome : cat;
+const sanitize = (s) => String(s||'').replace(/[\u0000-\u001F\u007F]/g,'').trim();
+
+// Escape HTML — apenas quando não podemos usar textContent (raro; preferimos createElement)
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// createElement conciso: el('div.foo#bar', {...attrs}, [...children])
+function el(tag, attrs, children){
+  let name='div', cls=[], id=null;
+  const m = String(tag).match(/^([a-zA-Z0-9]+)?((?:[.#][^.#\s]+)*)$/);
+  if(m){ name = m[1] || 'div'; (m[2]||'').match(/[.#][^.#]+/g)?.forEach(p => { if(p[0]==='.') cls.push(p.slice(1)); else id=p.slice(1); }); }
+  const node = document.createElement(name);
+  if(cls.length) node.className = cls.join(' ');
+  if(id) node.id = id;
+  if(attrs) for(const k in attrs){
+    const v = attrs[k];
+    if(v==null||v===false) continue;
+    if(k==='class') node.className = node.className ? node.className+' '+v : v;
+    else if(k==='dataset') Object.assign(node.dataset, v);
+    else if(k==='onClick') node.addEventListener('click', v);
+    else if(k==='html') node.innerHTML = v; // usar APENAS com strings estáticas de código
+    else if(k==='text') node.textContent = v;
+    else if(k in node && (k==='value'||k==='checked'||k==='disabled')) node[k]=v;
+    else node.setAttribute(k, v);
+  }
+  if(children) (Array.isArray(children)?children:[children]).forEach(c => {
+    if(c==null||c===false) return;
+    node.appendChild(typeof c==='string' ? document.createTextNode(c) : c);
+  });
+  return node;
+}
+
+// ============================================================
+// UI: toast + modal
+// ============================================================
+const UI = {
+  toast(msg, kind){
+    kind = kind||'ok';
+    const wrap = document.getElementById('toast-wrap');
+    const icon = kind==='err' ? 'M12 8v5m0 3h.01M12 3l10 18H2L12 3z'
+               : kind==='warn' ? 'M12 8v5m0 3h.01M12 3l10 18H2L12 3z'
+               : 'M20 6 9 17l-5-5';
+    const t = el('div.toast', {class:kind==='ok'?'':kind, role:'status'});
+    t.appendChild((() => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('fill','none');
+      s.setAttribute('stroke','currentColor'); s.setAttribute('stroke-width','2.2');
+      s.setAttribute('stroke-linecap','round'); s.setAttribute('stroke-linejoin','round');
+      const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d', icon); s.appendChild(p); return s;
+    })());
+    t.appendChild(el('span',{text:msg}));
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 2800);
+  },
+  modal(opts){
+    // opts: {title, desc, body:HTMLElement, actions:[{label, kind, onClick}], onClose}
+    const back = document.getElementById('modal-generic');
+    document.getElementById('modal-title').textContent = opts.title||'';
+    document.getElementById('modal-desc').textContent = opts.desc||'';
+    const body = document.getElementById('modal-body');
+    body.textContent = '';
+    if(opts.body) body.appendChild(opts.body);
+    const actions = document.getElementById('modal-actions');
+    actions.textContent = '';
+    (opts.actions||[]).forEach(a => {
+      const b = el('button', {class: a.kind==='primary'?'action':(a.kind==='danger'?'secondary':'ghost'), text:a.label});
+      if(a.kind==='danger') b.style.color = 'var(--alert)';
+      b.addEventListener('click', () => {
+        const res = a.onClick ? a.onClick() : true;
+        if(res !== false){ back.classList.remove('show'); if(opts.onClose) opts.onClose(); }
+      });
+      actions.appendChild(b);
+    });
+    back.classList.add('show');
+    setTimeout(() => { const first = body.querySelector('input,select,textarea,button'); if(first) first.focus(); }, 50);
+  },
+  fecharModal(){ document.getElementById('modal-generic').classList.remove('show'); },
+  confirmar({title, desc, dangerLabel='Confirmar', onConfirm}){
+    UI.modal({
+      title, desc,
+      actions:[
+        {label:'Cancelar', kind:'ghost'},
+        {label:dangerLabel, kind:'primary', onClick:onConfirm},
+      ],
+    });
+  },
+};
+
+// ============================================================
+// CARREGAMENTO E MIGRAÇÃO
+// ============================================================
+function normalizarIngrediente(id, ing){
+  const padrao = INGREDIENTES_PADRAO[id];
+  return {
+    nome: sanitize(ing.nome) || (padrao?padrao.nome:'Ingrediente'),
+    tipo: ['volumoso','concentrado','mineral','suplemento','aditivo','nucleo'].includes(ing.tipo) ? ing.tipo : 'concentrado',
+    pb: clamp(numOr(ing.pb, padrao?padrao.pb:0), 0, 100),
+    ndt: clamp(numOr(ing.ndt, padrao?padrao.ndt:(ing.tipo==='volumoso'?55:75)), 0, 100),
+    fdn: clamp(numOr(ing.fdn, padrao?padrao.fdn:0), 0, 100),
+    ms: clamp(numOr(ing.ms, padrao?padrao.ms:88), 0, 100),
+    preco: clamp(numOr(ing.preco, padrao?padrao.preco:0), 0, 9999),
+    obs: sanitize(ing.obs||''),
+    arquivado: !!ing.arquivado,
+    protegido: !!(padrao && padrao.protegido) || !!ing.protegido,
+  };
+}
+
+function normalizarAnimal(a){
+  return {
+    id: a.id || uid(),
+    lote_id: a.lote_id || '',
+    brinco: sanitize(a.brinco),
+    categoria: CATEGORIAS[a.categoria] ? a.categoria : 'novilha',
+    pesos: Array.isArray(a.pesos) ? a.pesos.filter(p => p && !isNaN(parseFloat(p.valor))).map(p => ({data:p.data||hoje(), valor:clamp(parseFloat(p.valor),0,2000)})) : [],
+    saude: Array.isArray(a.saude) ? a.saude.map(s => ({
+      id: s.id||uid(), tipo: sanitize(s.tipo)||'Outro', descricao: sanitize(s.descricao),
+      data: s.data||hoje(), proxima: s.proxima||'', carencia: numOr(s.carencia, 0),
+    })) : [],
+  };
+}
+
+function carregar(){
+  State.storageOk = Storage.testar();
+  const flag = document.getElementById('offline-flag');
+  if(State.storageOk){
+    flag.textContent = 'Funciona offline — dados salvos neste navegador';
+    flag.classList.remove('err');
+  } else {
+    flag.textContent = 'Este navegador bloqueou o armazenamento — dados não serão salvos';
+    flag.classList.add('err');
+  }
+  State.lotes = (Storage.ler(CHAVES.lotes, []) || []).map(l => ({id:l.id||uid(), nome:sanitize(l.nome)||'Lote'}));
+  State.animais = (Storage.ler(CHAVES.animais, []) || []).map(normalizarAnimal);
+  State.historico = Storage.ler(CHAVES.historico, []) || [];
+  const ingRaw = Storage.ler(CHAVES.ingredientes, null);
+  if(ingRaw && typeof ingRaw === 'object'){
+    State.ingredientes = {};
+    Object.entries(ingRaw).forEach(([id, ing]) => { State.ingredientes[id] = normalizarIngrediente(id, ing); });
+    // garantir sal_mineral sempre presente
+    if(!State.ingredientes.sal_mineral) State.ingredientes.sal_mineral = normalizarIngrediente('sal_mineral', INGREDIENTES_PADRAO.sal_mineral);
+  } else {
+    State.ingredientes = JSON.parse(JSON.stringify(INGREDIENTES_PADRAO));
+    Object.entries(State.ingredientes).forEach(([id, ing]) => { State.ingredientes[id] = normalizarIngrediente(id, ing); });
+  }
+  State.receitaConfig = Storage.ler(CHAVES.receitas, JSON.parse(JSON.stringify(RECEITAS_PADRAO)));
+  document.getElementById('saude-data').value = hoje();
+  document.getElementById('saude-data').max = hoje();
+  renderAll();
+}
+
+// ============================================================
+// PERSISTÊNCIA (com backup automático)
+// ============================================================
+function salvarTudo(){
+  Storage.gravar(CHAVES.lotes, State.lotes);
+  Storage.gravar(CHAVES.animais, State.animais);
+  Storage.gravar(CHAVES.historico, State.historico);
+  Storage.gravar(CHAVES.ingredientes, State.ingredientes);
+  Storage.gravar(CHAVES.receitas, State.receitaConfig);
+  autoBackup();
+}
+function salvarLotes(){ Storage.gravar(CHAVES.lotes, State.lotes); autoBackup(); }
+function salvarAnimais(){ Storage.gravar(CHAVES.animais, State.animais); autoBackup(); }
+function salvarHistorico(){ 
+  // Limita o histórico principal a 100 registros para evitar estouro de memória
+  if(State.historico.length > 100) State.historico = State.historico.slice(0, 100);
+  Storage.gravar(CHAVES.historico, State.historico); 
+  autoBackup(); 
+}
+function salvarIngredientes(){ Storage.gravar(CHAVES.ingredientes, State.ingredientes); autoBackup(); }
+function salvarReceitas(){ Storage.gravar(CHAVES.receitas, State.receitaConfig); }
+
+let _bkTimeout = null;
+function autoBackup(){
+  if(_bkTimeout) return;
+  _bkTimeout = setTimeout(() => {
+    _bkTimeout = null;
+    try{
+      const backups = Storage.ler(CHAVES.backups, []) || [];
+      // Limita o histórico nos backups para economizar espaço
+      const dadosSimplificados = { 
+        lotes: State.lotes, 
+        animais: State.animais, 
+        historico: State.historico.slice(0, 20), // Apenas as 20 mais recentes no backup
+        ingredientes: State.ingredientes, 
+        receitaConfig: State.receitaConfig 
+      };
+      
+      backups.unshift({
+        ts: new Date().toISOString(),
+        dados: dadosSimplificados,
+      });
+      
+      // Mantém apenas 3 backups em vez de 5 para economizar espaço
+      const novosBackups = backups.slice(0, 3);
+      localStorage.setItem(CHAVES.backups, JSON.stringify(novosBackups));
+    }catch(e){ 
+      console.warn('autoBackup falhou', e);
+      // Se falhar o backup, não interrompe o app, apenas avisa no console
+    }
+  }, 5000); // Aumentado para 5s para evitar backups excessivos
+}
+
+// ============================================================
+// REBANHO — CRUD
+// ============================================================
+function criarLote(){
+  const nome = sanitize(document.getElementById('lote-nome').value);
+  if(!nome){ UI.toast('Informe o nome do lote','warn'); return; }
+  State.lotes.push({id:uid(), nome});
+  document.getElementById('lote-nome').value = '';
+  salvarLotes(); renderAll(); UI.toast('Lote adicionado');
+}
+function removerLote(id){
+  const lote = State.lotes.find(l => l.id===id); if(!lote) return;
+  const qtd = State.animais.filter(a => a.lote_id===id).length;
+  UI.confirmar({
+    title:'Remover lote', dangerLabel:'Remover',
+    desc:`Remover "${lote.nome}"?${qtd>0?` ${qtd} animal(is) também será(ão) removido(s).`:''}`,
+    onConfirm:() => {
+      State.lotes = State.lotes.filter(l => l.id!==id);
+      State.animais = State.animais.filter(a => a.lote_id!==id);
+      salvarTudo(); renderAll(); UI.toast('Lote removido');
+    },
+  });
+}
+function editarLoteNome(id){
+  const lote = State.lotes.find(l => l.id===id); if(!lote) return;
+  const input = el('input',{value:lote.nome, maxlength:60});
+  UI.modal({
+    title:'Renomear lote', body:input,
+    actions:[
+      {label:'Cancelar', kind:'ghost'},
+      {label:'Salvar', kind:'primary', onClick:() => {
+        const v = sanitize(input.value); if(!v){ UI.toast('Nome inválido','warn'); return false; }
+        lote.nome = v; salvarLotes(); renderAll(); UI.toast('Lote renomeado');
+      }},
+    ],
+  });
+}
+function criarAnimal(){
+  const lote_id = document.getElementById('animal-lote').value;
+  const brinco = sanitize(document.getElementById('animal-brinco').value);
+  const categoria = document.getElementById('animal-categoria').value;
+  const pesoVal = numOr(document.getElementById('animal-peso').value, null);
+  
+  if(!lote_id){ UI.toast('Cadastre um lote antes','warn'); return; }
+  if(!brinco){ UI.toast('Informe o brinco','warn'); return; }
+  
+  // Bug fix: Impedir brincos duplicados
+  if(State.animais.some(a => a.brinco === brinco)){
+    UI.toast('Já existe um animal com este brinco','warn'); return;
+  }
+  
+  if(pesoVal!=null && (pesoVal<=0 || pesoVal>2000)){ UI.toast('Peso deve estar entre 0 e 2000 kg','warn'); return; }
+  
+  const pesos = [];
+  if(pesoVal!=null) pesos.push({data:hoje(), valor:pesoVal});
+  State.animais.push({id:uid(), lote_id, brinco, categoria, pesos, saude:[]});
+  document.getElementById('animal-brinco').value = '';
+  document.getElementById('animal-peso').value = '';
+  salvarAnimais(); renderAll(); UI.toast('Animal cadastrado');
+}
+function removerAnimal(id){
+  const a = State.animais.find(x => x.id===id); if(!a) return;
+  UI.confirmar({
+    title:'Remover animal', dangerLabel:'Remover',
+    desc:`Remover animal #${a.brinco}? Todos os pesos e registros sanitários serão perdidos.`,
+    onConfirm:() => { State.animais = State.animais.filter(x => x.id!==id); salvarAnimais(); renderAll(); UI.toast('Animal removido'); },
+  });
+}
+function duplicarAnimal(id){
+  const a = State.animais.find(x => x.id===id); if(!a) return;
+  State.animais.push({...JSON.parse(JSON.stringify(a)), id:uid(), brinco:a.brinco+'-copia', pesos:[], saude:[]});
+  salvarAnimais(); renderAll(); UI.toast('Animal duplicado');
+}
+function registrarPeso(id){
+  const a = State.animais.find(x => x.id===id); if(!a) return;
+  const input = el('input',{type:'number', min:0, max:2000, step:0.1, placeholder:'Ex: 220'});
+  const dataInp = el('input',{type:'date', value:hoje(), max:hoje()});
+  UI.modal({
+    title:`Registrar peso — #${a.brinco}`,
+    body:el('div', null, [
+      el('label',{text:'Peso (kg)'}), input,
+      el('label',{style:'margin-top:8px', text:'Data'}), dataInp,
+    ]),
+    actions:[
+      {label:'Cancelar', kind:'ghost'},
+      {label:'Salvar', kind:'primary', onClick:() => {
+        const v = numOr(input.value, NaN);
+        if(isNaN(v)||v<=0||v>2000){ UI.toast('Peso inválido (0–2000 kg)','warn'); return false; }
+        const d = dataInp.value || hoje();
+        if(d > hoje()){ UI.toast('A data da pesagem não pode ser no futuro','warn'); return false; }
+        a.pesos.push({data:d, valor:v});
+        a.pesos.sort((x,y) => x.data.localeCompare(y.data));
+        salvarAnimais(); renderAll(); UI.toast('Peso registrado');
+      }},
+    ],
+  });
+}
+function editarAnimal(id){
+  const a = State.animais.find(x => x.id===id); if(!a) return;
+  const brincoI = el('input',{value:a.brinco, maxlength:30});
+  const catSel = el('select', null, Object.entries(CATEGORIAS).map(([k,c]) => {
+    const o = el('option',{value:k, text:c.nome}); if(k===a.categoria) o.selected=true; return o;
+  }));
+  const loteSel = el('select', null, State.lotes.map(l => {
+    const o = el('option',{value:l.id, text:l.nome}); if(l.id===a.lote_id) o.selected=true; return o;
+  }));
+  UI.modal({
+    title:`Editar animal #${a.brinco}`,
+    body:el('div', null, [
+      el('label',{text:'Brinco'}), brincoI,
+      el('label',{style:'margin-top:8px', text:'Categoria'}), catSel,
+      el('label',{style:'margin-top:8px', text:'Lote'}), loteSel,
+    ]),
+    actions:[
+      {label:'Cancelar', kind:'ghost'},
+      {label:'Salvar', kind:'primary', onClick:() => {
+        const b = sanitize(brincoI.value); if(!b){ UI.toast('Brinco inválido','warn'); return false; }
+        a.brinco = b; a.categoria = catSel.value; a.lote_id = loteSel.value;
+        salvarAnimais(); renderAll(); UI.toast('Animal atualizado');
+      }},
+    ],
+  });
+}
+
+// ============================================================
+// SANIDADE
+// ============================================================
+function registrarSaude(){
+  const animalId = document.getElementById('saude-animal').value;
+  const tipo = document.getElementById('saude-tipo').value;
+  const descricao = sanitize(document.getElementById('saude-descricao').value);
+  const data = document.getElementById('saude-data').value || hoje();
+  const proxima = document.getElementById('saude-proxima').value || '';
+  const carencia = clamp(numOr(document.getElementById('saude-carencia').value, 0), 0, 365);
+  const animal = State.animais.find(a => a.id===animalId);
+  if(!animal){ UI.toast('Selecione um animal','warn'); return; }
+  if(!descricao){ UI.toast('Descreva o registro','warn'); return; }
+  if(data > hoje()){ UI.toast('A data do registro não pode ser no futuro (use "Próxima" para agendar)','warn'); return; }
+  animal.saude.push({id:uid(), tipo, descricao, data, proxima, carencia});
+  document.getElementById('saude-descricao').value = '';
+  document.getElementById('saude-proxima').value = '';
+  document.getElementById('saude-carencia').value = '';
+  salvarAnimais(); renderAll(); UI.toast('Registro sanitário salvo');
+}
+function removerSaude(animalId, eventoId){
+  const a = State.animais.find(x => x.id===animalId); if(!a) return;
+  UI.confirmar({
+    title:'Remover registro', dangerLabel:'Remover',
+    desc:'Remover este registro sanitário?',
+    onConfirm:() => { a.saude = a.saude.filter(s => s.id!==eventoId); salvarAnimais(); renderAll(); UI.toast('Registro removido'); },
+  });
+}
+function proximasAplicacoes(){
+  const out = [];
+  const hj = new Date(hoje());
+  State.animais.forEach(a => {
+    a.saude.forEach(s => {
+      if(!s.proxima) return;
+      const d = diasEntre(hoje(), s.proxima);
+      out.push({animal:a, evento:s, dias:d});
+    });
+  });
+  return out.sort((a,b) => a.dias - b.dias);
+}
+
+// ============================================================
+// INGREDIENTES
+// ============================================================
+function ingredientesAtivos(){ return Object.entries(State.ingredientes).filter(([id,i]) => !i.arquivado); }
+function ingredientesPorTipo(tipo){ return ingredientesAtivos().filter(([id,i]) => i.tipo===tipo); }
+function atualizarIngredienteCampo(id, campo, valor){
+  const ing = State.ingredientes[id]; if(!ing) return;
+  if(campo==='nome'){ const v=sanitize(valor); if(!v) return; ing.nome=v; }
+  else if(campo==='obs'){ ing.obs = sanitize(valor); }
+  else if(campo==='arquivado'){ if(ing.protegido && valor){ UI.toast('Sal mineral não pode ser arquivado','warn'); renderIngredientes(); return; } ing.arquivado = !!valor; }
+  else{ ing[campo] = clamp(numOr(valor, 0), 0, campo==='preco'?9999:100); }
+  salvarIngredientes(); renderIngredientes();
+}
+function adicionarIngrediente(){
+  const nome = sanitize(document.getElementById('ing-nome').value);
+  const tipo = document.getElementById('ing-tipo').value;
+  const pb = numOr(document.getElementById('ing-pb').value, NaN);
+  const ndt = numOr(document.getElementById('ing-ndt').value, NaN);
+  const fdn = numOr(document.getElementById('ing-fdn').value, 0);
+  const ms = numOr(document.getElementById('ing-ms').value, 88);
+  const preco = numOr(document.getElementById('ing-preco').value, NaN);
+  if(!nome){ UI.toast('Informe o nome','warn'); return; }
+  if(isNaN(pb)||isNaN(ndt)||isNaN(preco)){ UI.toast('Preencha PB, NDT e preço','warn'); return; }
+  const id = uid();
+  State.ingredientes[id] = normalizarIngrediente(id, {nome, tipo, pb, ndt, fdn, ms, preco});
+  ['ing-nome','ing-pb','ing-ndt','ing-fdn','ing-ms','ing-preco'].forEach(i => document.getElementById(i).value='');
+  salvarIngredientes(); renderAll(); UI.toast('Ingrediente adicionado');
+}
+function removerIngrediente(id){
+  const ing = State.ingredientes[id]; if(!ing) return;
+  if(ing.protegido){ UI.toast('Sal mineral não pode ser removido (arquive se quiser esconder)','warn'); return; }
+  UI.confirmar({
+    title:'Remover ingrediente', dangerLabel:'Remover',
+    desc:`Remover "${ing.nome}"? Prefira arquivar para manter o histórico.`,
+    onConfirm:() => { delete State.ingredientes[id]; salvarIngredientes(); renderAll(); UI.toast('Ingrediente removido'); },
+  });
+}
+function duplicarIngrediente(id){
+  const ing = State.ingredientes[id]; if(!ing) return;
+  const nid = uid();
+  State.ingredientes[nid] = {...JSON.parse(JSON.stringify(ing)), nome:ing.nome+' (cópia)', protegido:false};
+  salvarIngredientes(); renderAll(); UI.toast('Ingrediente duplicado');
+}
+
+// ============================================================
+// FORMULAÇÃO — engine
+// ============================================================
+function categoriaDoAlvo(alvo){
+  if(!alvo) return null;
+  if(alvo.startsWith('cat:')) return alvo.slice(4);
+  const a = State.animais.find(x => x.id===alvo.slice(4));
+  return a ? a.categoria : null;
+}
+function rotuloDoAlvo(alvo){
+  if(!alvo) return '';
+  if(alvo.startsWith('cat:')) return CATEGORIAS[alvo.slice(4)].nome;
+  const a = State.animais.find(x => x.id===alvo.slice(4));
+  return a ? `#${a.brinco} — ${nomeCategoria(a.categoria)}` : '';
+}
+function selecionarAlvo(){
+  const alvo = document.getElementById('racao-alvo').value;
+  const cat = categoriaDoAlvo(alvo); if(!cat) return;
+  const cfg = CATEGORIAS[cat];
+  document.getElementById('racao-gpd').placeholder = 'Ex: ' + fmt(cfg.gpdRef);
+  if(alvo.startsWith('ani:')){
+    const a = State.animais.find(x => x.id===alvo.slice(4));
+    if(a && a.pesos.length) document.getElementById('racao-peso').value = a.pesos[a.pesos.length-1].valor;
+  }
+}
+
+function limiteInclusao(idIng){
+  if(LIMITES_INCLUSAO[idIng]) return LIMITES_INCLUSAO[idIng];
+  // Ingrediente sem limite pré-cadastrado (ex.: adicionado pelo produtor): aplica um teto
+  // seguro por tipo, em vez de permitir até 100% da dieta com um único ingrediente.
+  const ing = State.ingredientes[idIng];
+  const tipo = ing ? ing.tipo : 'concentrado';
+  const padroesPorTipo = {
+    concentrado: {max:0.50, min:0},
+    volumoso:    {max:1,    min:0},
+    mineral:     {max:0.02, min:0},
+    suplemento:  {max:0.05, min:0},
+    aditivo:     {max:0.03, min:0},
+    nucleo:      {max:0.30, min:0},
+  };
+  return padroesPorTipo[tipo] || {max:0.50, min:0};
+}
+
+// Otimizador: varre razão volumoso:concentrado e mistura A/B para minimizar erro composto de PB+NDT.
+// Sempre retorna um objeto — nunca `null` — para que quem chama consiga mostrar um motivo claro
+// em vez de travar quando a formulação não é possível.
+function otimizarOpcao(cmsTotal, pbAlvoPerc, ndtAlvoPerc, cfg, receita){
+  const vol = State.ingredientes[receita.volumoso];
+  const a = State.ingredientes[receita.c1];
+  const b = State.ingredientes[receita.c2];
+  if(!vol || !a || !b){
+    return {ok:false, motivo:'Um dos ingredientes selecionados para esta opção não existe mais (foi removido ou arquivado). Escolha outro na seção "Ingredientes desta formulação".'};
+  }
+  if(receita.c1 === receita.c2){
+    return {ok:false, motivo:'"Concentrado A" e "Concentrado B" estão com o mesmo ingrediente selecionado. Escolha dois ingredientes diferentes.'};
+  }
+
+  const idVol = receita.volumoso, idA = receita.c1, idB = receita.c2;
+  const limVol = limiteInclusao(idVol), limA = limiteInclusao(idA), limB = limiteInclusao(idB);
+  const volMin = Math.max(cfg.volMin, limVol.min);
+  const volMax = Math.min(cfg.volMax, limVol.max || 1);
+
+  let best = null;
+  const steps = 100;
+  for(let i=0;i<=steps;i++){
+    const fVol = volMin + (volMax - volMin) * (i/steps);
+    const kgVol = cmsTotal * fVol;
+    const concKg = cmsTotal - kgVol;
+    if(concKg <= 0) continue;
+
+    // resolver A/B para PB alvo
+    let fA;
+    if(a.pb === b.pb){ fA = 0.5; }
+    else{
+      const pbFromVol = kgVol * vol.pb;
+      const pbNeeded = pbAlvoPerc * cmsTotal - pbFromVol;
+      const pbConc = pbNeeded / concKg;
+      fA = (pbConc - b.pb) / (a.pb - b.pb);
+    }
+    fA = clamp(fA, 0, 1);
+    const kgA = concKg * fA, kgB = concKg * (1-fA);
+
+    // verificar limites por ingrediente (fração da MS) — máximo e mínimo
+    const fracA = kgA/cmsTotal, fracB = kgB/cmsTotal;
+    if(fracA > limA.max || fracA < limA.min || fracB > limB.max || fracB < limB.min) continue;
+
+    const pb = (kgVol*vol.pb + kgA*a.pb + kgB*b.pb) / cmsTotal;
+    const ndt = (kgVol*vol.ndt + kgA*a.ndt + kgB*b.ndt) / cmsTotal;
+    const fdn = (kgVol*(vol.fdn||0) + kgA*(a.fdn||0) + kgB*(b.fdn||0)) / cmsTotal;
+    const custo = kgVol*vol.preco + kgA*a.preco + kgB*b.preco;
+
+    const errPb = Math.abs(pb - pbAlvoPerc);
+    const errNdt = Math.abs(ndt - ndtAlvoPerc);
+    const erro = errPb*2 + errNdt; // proteína pesa mais
+
+    if(!best || erro < best.erro - 0.001 || (Math.abs(erro-best.erro)<0.05 && custo<best.custo)){
+      best = {erro, custo, fVol, pb, ndt, fdn, kgVol, kgA, kgB, errPb, errNdt};
+    }
+  }
+  if(!best){
+    return {ok:false, motivo:'Não existe nenhuma combinação dentro dos limites seguros de inclusão (relação volumoso:concentrado da categoria e o máximo/mínimo de cada ingrediente) que sequer se aproxime da meta. Tente outro ingrediente concentrado ou volumoso nesta opção.'};
+  }
+
+  return {
+    ok:true,
+    volumoso: {nome:vol.nome, kg:best.kgVol, custo:best.kgVol*vol.preco, frac:best.fVol},
+    concentrado: [
+      {nome:a.nome, kg:best.kgA, custo:best.kgA*a.preco, id:idA},
+      {nome:b.nome, kg:best.kgB, custo:best.kgB*b.preco, id:idB},
+    ],
+    pb:best.pb, ndt:best.ndt, fdn:best.fdn, custo:best.custo,
+    errPb:best.errPb, errNdt:best.errNdt,
+    metaPb: best.errPb <= 1.5,
+    metaNdt: best.errNdt <= 5.0,
+  };
+}
+
+function calcularFormulacao(){
+  const alvo = document.getElementById('racao-alvo').value;
+  const cat = categoriaDoAlvo(alvo);
+  const resultado = document.getElementById('racao-resultado');
+  resultado.textContent = '';
+  if(!cat){ resultado.appendChild(el('div.note',{text:'Selecione um animal ou categoria.'})); return; }
+
+  const peso = numOr(document.getElementById('racao-peso').value, NaN);
+  if(isNaN(peso)||peso<=0||peso>2000){
+    resultado.appendChild(el('div.note',{text:'Informe um peso válido (0–2000 kg).'})); return;
+  }
+  const cfg = CATEGORIAS[cat];
+  const gpd = clamp(numOr(document.getElementById('racao-gpd').value, cfg.gpdRef), 0, 3);
+  const deltaGpd = gpd - cfg.gpdRef;
+
+  const cmsTotal = peso * (cfg.fatorCMS/100);
+  let pbAlvo = clamp(cfg.pbBase + 0.5 * (deltaGpd/0.1), 8, 22);
+  let ndtAlvo = clamp(cfg.ndtBase + 1 * (deltaGpd/0.1), 45, 85);
+
+  const sal = State.ingredientes.sal_mineral;
+  const salKg = (cfg.salBase * (peso/cfg.pesoRef)) / 1000;
+  const salCusto = salKg * (sal?sal.preco:4.5);
+
+  const opts = State.receitaConfig.length===2 ? State.receitaConfig : RECEITAS_PADRAO;
+  const o1 = otimizarOpcao(cmsTotal, pbAlvo, ndtAlvo, cfg, opts[0]);
+  const o2 = otimizarOpcao(cmsTotal, pbAlvo, ndtAlvo, cfg, opts[1]);
+
+  if(!o1.ok && !o2.ok){
+    resultado.appendChild(el('div.note.warn', null, [
+      el('b',{text:'Esta formulação não atende completamente aos requisitos nutricionais. '}),
+      el('p',{style:'margin-top:6px', text:'Opção 1: ' + o1.motivo}),
+      el('p',{style:'margin-top:4px', text:'Opção 2: ' + o2.motivo}),
+    ]));
+    return;
+  }
+  o1.titulo='Opção 1'; o2.titulo='Opção 2';
+
+  State.ultimoCalculo = {
+    rotulo: rotuloDoAlvo(alvo), categoria:cat, peso, gpd, cmsTotal, pbDietaAlvo:pbAlvo, ndtDietaAlvo:ndtAlvo,
+    salKg, salNome: sal?sal.nome:'Sal mineral', salCusto,
+    opcoes:[o1, o2],
+  };
+  renderResultado(State.ultimoCalculo, resultado);
+}
+
+function custoTotal(op, salCusto){ return op.ok ? op.custo + salCusto : 0; }
+
+function renderResultado(r, container){
+  container.appendChild(el('div.resumo', null, [
+    el('div.resumo-box', null, [el('b',{text:fmt(r.cmsTotal)+' kg'}), el('span',{text:'consumo diário (MS)'})]),
+    el('div.resumo-box', null, [el('b',{text:fmt1(r.pbDietaAlvo)+'%'}), el('span',{text:'meta de PB'})]),
+    el('div.resumo-box', null, [el('b',{text:fmt1(r.ndtDietaAlvo)+'%'}), el('span',{text:'meta de NDT'})]),
+  ]));
+
+  const c1 = custoTotal(r.opcoes[0], r.salCusto);
+  const c2 = custoTotal(r.opcoes[1], r.salCusto);
+  let barataIdx = -1;
+  if(r.opcoes[0].ok && r.opcoes[1].ok) barataIdx = c1<=c2 ? 0 : 1;
+  else if(r.opcoes[0].ok) barataIdx = 0;
+  else if(r.opcoes[1].ok) barataIdx = 1;
+  const opcoes = el('div.opcoes');
+  r.opcoes.forEach((op, i) => opcoes.appendChild(renderOpcaoCard(op, r, i===barataIdx)));
+  container.appendChild(opcoes);
+
+  container.appendChild(el('div.note',{text:'Formulação calculada otimizando simultaneamente proteína bruta (PB) e energia (NDT), respeitando faixas seguras de inclusão por ingrediente e a relação volumoso:concentrado da categoria. Ajuste os preços e valores nutricionais na aba Ingredientes conforme sua realidade.'}));
+
+  const actions = el('div.actions-row',{style:'margin-top:12px'});
+  const btnImp = el('button.ghost',{text:'Imprimir / salvar PDF'});
+  btnImp.addEventListener('click', () => imprimirFormulacao(State.ultimoCalculo));
+  const btnSalvar = el('button.secondary',{text:'Salvar no histórico'});
+  btnSalvar.addEventListener('click', salvarFormulacaoAtual);
+  actions.appendChild(btnImp); actions.appendChild(btnSalvar);
+  container.appendChild(actions);
+}
+
+function renderOpcaoCard(op, r, barata){
+  if(!op.ok){
+    const card = el('div.opcao-card.falha');
+    const h3 = el('h3', null, [document.createTextNode(op.titulo)]);
+    h3.appendChild(el('span.badge-falha',{text:'Não foi possível calcular'}));
+    card.appendChild(h3);
+    card.appendChild(el('div.note.warn', null, [
+      el('b',{text:'Esta formulação não atende completamente aos requisitos nutricionais. '}),
+      el('p',{style:'margin-top:6px', text:op.motivo}),
+    ]));
+    return card;
+  }
+  const falha = !op.metaPb || !op.metaNdt;
+  const card = el('div.opcao-card' + (barata && !falha ? '.mais-barata' : '') + (falha ? '.falha' : ''));
+  const h3 = el('h3', null, [document.createTextNode(op.titulo)]);
+  if(falha) h3.appendChild(el('span.badge-falha',{text:'Meta não atingida'}));
+  else if(barata) h3.appendChild(el('span.badge-barata',{text:'Mais barata'}));
+  card.appendChild(h3);
+
+  card.appendChild(el('div.grupo-label',{text:'Volumoso'}));
+  card.appendChild(rowIng(op.volumoso.nome, op.volumoso.kg, op.volumoso.custo));
+  card.appendChild(el('div.grupo-label',{text:'Concentrado'}));
+  op.concentrado.forEach(c => card.appendChild(rowIng(c.nome, c.kg, c.custo)));
+  card.appendChild(el('div.grupo-label',{text:'Suplemento mineral'}));
+  card.appendChild(rowIng(r.salNome, r.salKg, r.salCusto));
+
+  card.appendChild(el('div.grupo-label',{text:'Resultado nutricional'}));
+  const rowPb = el('div.ingrediente-row', null, [
+    el('span',{text:'Proteína bruta'}),
+    el('span.qtd',{text:fmt1(op.pb)+'%   (meta '+fmt1(r.pbDietaAlvo)+'%)'}),
+  ]);
+  const rowNdt = el('div.ingrediente-row', null, [
+    el('span',{text:'Energia (NDT)'}),
+    el('span.qtd',{text:fmt1(op.ndt)+'%   (meta '+fmt1(r.ndtDietaAlvo)+'%)'}),
+  ]);
+  card.appendChild(rowPb); card.appendChild(rowNdt);
+  if(typeof op.fdn === 'number' && op.fdn>0){
+    card.appendChild(el('div.ingrediente-row', null, [
+      el('span',{text:'Fibra (FDN)'}),
+      el('span.qtd',{text:fmt1(op.fdn)+'%'}),
+    ]));
+  }
+
+  card.appendChild(el('div.custo-total', null, [
+    el('span',{text:'Custo total / dia'}),
+    el('span.valor',{text:fmtMoeda(op.custo + r.salCusto)}),
+  ]));
+
+  if(falha){
+    const problemas = [];
+    let sugestao = '';
+    
+    if(!op.metaPb) {
+      problemas.push('Proteína: ' + fmt1(op.pb) + '% (Meta: ' + fmt1(r.pbDietaAlvo) + '%)');
+      if (op.pb < r.pbDietaAlvo) sugestao += 'Adicione um concentrado proteico (ex: Farelo de Soja ou Algodão). ';
+      else sugestao += 'Reduza a proteína ou aumente o volumoso. ';
+    }
+    
+    if(!op.metaNdt) {
+      problemas.push('Energia (NDT): ' + fmt1(op.ndt) + '% (Meta: ' + fmt1(r.ndtDietaAlvo) + '%)');
+      if (op.ndt < r.ndtDietaAlvo) sugestao += 'Adicione um concentrado energético (ex: Milho ou Sorgo). ';
+      else sugestao += 'A energia está alta demais para esta categoria. ';
+    }
+    
+    const note = el('div.note.warn', null, [
+      el('b', {text: 'Esta formulação não atende completamente aos requisitos nutricionais.'}),
+      el('ul', null, problemas.map(p => el('li', {text: p}))),
+      el('p', {style: 'margin-top:8px; font-weight:600', text: 'O que fazer: ' + sugestao})
+    ]);
+    card.appendChild(note);
+  }
+  return card;
+}
+function rowIng(nome, kg, custo){
+  return el('div.ingrediente-row', null, [
+    el('span', null, [document.createTextNode(nome), el('br'), el('span.custo',{text:fmtMoeda(custo)+'/dia'})]),
+    el('span.qtd',{text:fmt(kg)+' kg'}),
+  ]);
+}
+
+// ============================================================
+// HISTÓRICO
+// ============================================================
+function salvarFormulacaoAtual(){
+  if(!State.ultimoCalculo) return;
+  State.historico.unshift({id:uid(), data:hoje(), ...State.ultimoCalculo});
+  salvarHistorico(); renderHistorico(); UI.toast('Formulação salva');
+}
+function removerHistorico(id){
+  UI.confirmar({
+    title:'Remover formulação', dangerLabel:'Remover',
+    desc:'Remover esta formulação do histórico?',
+    onConfirm:() => { State.historico = State.historico.filter(h => h.id!==id); salvarHistorico(); renderHistorico(); UI.toast('Removido'); },
+  });
+}
+function exportarHistoricoCSV(){
+  const linhas = [['data','rotulo','peso','gpd','cmsTotal','opcao','custo_dia','pb','ndt']];
+  State.historico.forEach(h => {
+    h.opcoes.forEach((o, idx) => {
+      if(!o.ok){ linhas.push([h.data, h.rotulo||nomeCategoria(h.categoria), h.peso, h.gpd, h.cmsTotal.toFixed(2), 'Opção '+(idx+1), 'não calculada', '—', '—']); return; }
+      linhas.push([h.data, h.rotulo||nomeCategoria(h.categoria), h.peso, h.gpd, h.cmsTotal.toFixed(2), 'Opção '+(idx+1), (o.custo+h.salCusto).toFixed(2), o.pb.toFixed(1), o.ndt.toFixed(1)]);
+    });
+  });
+  const csv = linhas.map(l => l.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  baixarBlob(blob, 'painel-pecuario-historico-'+hoje()+'.csv');
+  UI.toast('CSV exportado');
+}
+
+// ============================================================
+// BACKUP
+// ============================================================
+function exportarDados(){
+  const pacote = {app:'painel-pecuario', versao:2, exportado_em:new Date().toISOString(),
+    lotes:State.lotes, animais:State.animais, historico:State.historico, ingredientes:State.ingredientes, receitaConfig:State.receitaConfig};
+  const blob = new Blob([JSON.stringify(pacote,null,2)], {type:'application/json'});
+  baixarBlob(blob, 'painel-pecuario-backup-'+hoje()+'.json');
+  UI.toast('Backup exportado');
+}
+function baixarBlob(blob, nome){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nome; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function validarPacote(p){
+  if(!p||typeof p!=='object') return 'Arquivo inválido.';
+  if(!Array.isArray(p.lotes) && !Array.isArray(p.animais)) return 'Arquivo não contém dados reconhecíveis.';
+  return null;
+}
+function importarDados(arquivo){
+  if(!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    let pacote;
+    try{ pacote = JSON.parse(leitor.result); }
+    catch(e){ UI.toast('Arquivo JSON inválido','err'); return; }
+    const err = validarPacote(pacote);
+    if(err){ UI.toast(err,'err'); return; }
+    UI.confirmar({
+      title:'Importar dados', dangerLabel:'Substituir tudo',
+      desc:`Isso vai substituir os dados atuais (${State.lotes.length} lote(s), ${State.animais.length} animal(is)). Um backup automático da versão atual é mantido.`,
+      onConfirm:() => aplicarPacote(pacote),
+    });
+  };
+  leitor.readAsText(arquivo);
+}
+function aplicarPacote(p){
+  autoBackup(); // salva o estado atual antes
+  State.lotes = (p.lotes||[]).map(l => ({id:l.id||uid(), nome:sanitize(l.nome)||'Lote'}));
+  State.animais = (p.animais||[]).map(normalizarAnimal);
+  State.historico = p.historico||[];
+  if(p.ingredientes && typeof p.ingredientes==='object'){
+    State.ingredientes = {};
+    Object.entries(p.ingredientes).forEach(([id,ing]) => State.ingredientes[id]=normalizarIngrediente(id,ing));
+    if(!State.ingredientes.sal_mineral) State.ingredientes.sal_mineral = normalizarIngrediente('sal_mineral', INGREDIENTES_PADRAO.sal_mineral);
+  }
+  State.receitaConfig = p.receitaConfig || JSON.parse(JSON.stringify(RECEITAS_PADRAO));
+  salvarTudo(); renderAll(); UI.toast('Dados importados');
+}
+function restaurarBackup(ts){
+  const backups = Storage.ler(CHAVES.backups, []) || [];
+  const b = backups.find(x => x.ts===ts); if(!b) return;
+  UI.confirmar({
+    title:'Restaurar backup', dangerLabel:'Restaurar',
+    desc:`Substituir os dados atuais pela versão salva em ${new Date(b.ts).toLocaleString('pt-BR')}?`,
+    onConfirm:() => aplicarPacote(b.dados),
+  });
+}
+
+// ============================================================
+// IMPRESSÃO
+// ============================================================
+function imprimirFormulacao(r){
+  if(!r) return;
+  const c1 = custoTotal(r.opcoes[0], r.salCusto);
+  const c2 = custoTotal(r.opcoes[1], r.salCusto);
+  const area = document.getElementById('print-area');
+  area.textContent = '';
+  const h2 = el('h2',{text:'Formulação de ração — Painel Pecuário'});
+  const info = el('p', null, [el('b',{text:r.rotulo || nomeCategoria(r.categoria)}),
+    document.createTextNode(` · Peso: ${fmt(r.peso)} kg · GPD: ${fmt(r.gpd)} kg/dia · Data: ${r.data||hoje()}`)]);
+  const meta = el('p',{text:`Consumo diário (MS): ${fmt(r.cmsTotal)} kg · Meta PB: ${fmt1(r.pbDietaAlvo)}% · Meta NDT: ${fmt1(r.ndtDietaAlvo)}%`});
+  area.appendChild(h2); area.appendChild(info); area.appendChild(meta);
+  r.opcoes.forEach((op, i) => {
+    area.appendChild(el('hr'));
+    if(!op.ok){
+      area.appendChild(el('h3',{text:`${op.titulo} — não foi possível calcular`}));
+      area.appendChild(el('p',{text:op.motivo}));
+      return;
+    }
+    area.appendChild(el('h3',{text:`${op.titulo} — ${fmtMoeda(i===0?c1:c2)}/dia (PB ${fmt1(op.pb)}%, NDT ${fmt1(op.ndt)}%)`}));
+    const ul = el('ul');
+    ul.appendChild(el('li',{text:`${op.volumoso.nome}: ${fmt(op.volumoso.kg)} kg`}));
+    op.concentrado.forEach(c => ul.appendChild(el('li',{text:`${c.nome}: ${fmt(c.kg)} kg`})));
+    ul.appendChild(el('li',{text:`${r.salNome}: ${fmt(r.salKg)} kg`}));
+    area.appendChild(ul);
+  });
+  area.appendChild(el('p',{style:'font-size:11px;color:#555;margin-top:16px', text:'Esta ferramenta fornece estimativas para apoio ao manejo e NÃO substitui a formulação realizada por um médico-veterinário ou zootecnista.'}));
+  window.print();
+}
+
+// ============================================================
+// GRÁFICOS
+// ============================================================
+function graficoLinha(pontos, w, h){
+  if(!pontos || pontos.length<2) return null;
+  const margem={top:16,right:16,bottom:28,left:44};
+  const areaW=w-margem.left-margem.right, areaH=h-margem.top-margem.bottom;
+  const vals = pontos.map(p => p.valor);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const faixa = (maxV-minV) || 1;
+  const passoX = areaW / (pontos.length-1);
+  const NS='http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('class','chart-svg');
+  const line = (x1,y1,x2,y2) => { const l=document.createElementNS(NS,'line'); l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke','#DDD5BC');l.setAttribute('stroke-width','1');return l; };
+  svg.appendChild(line(margem.left, margem.top, margem.left, margem.top+areaH));
+  svg.appendChild(line(margem.left, margem.top+areaH, w-margem.right, margem.top+areaH));
+
+  const pts = pontos.map((p,i) => ({x:margem.left+i*passoX, y:margem.top+areaH-((p.valor-minV)/faixa)*areaH, ...p}));
+  const poly = document.createElementNS(NS,'polyline');
+  poly.setAttribute('points', pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+  poly.setAttribute('fill','none'); poly.setAttribute('stroke','#4C7350'); poly.setAttribute('stroke-width','2.2');
+  svg.appendChild(poly);
+  pts.forEach(p => { const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1));c.setAttribute('r','3.5');c.setAttribute('fill','#2F4A32');svg.appendChild(c); });
+  const txt = (x,y,t,anchor,color,size) => { const el=document.createElementNS(NS,'text'); el.setAttribute('x',x);el.setAttribute('y',y);el.setAttribute('font-size',size||'10');el.setAttribute('fill',color||'#666152');el.setAttribute('text-anchor',anchor||'middle');el.setAttribute('font-family','IBM Plex Mono, monospace');el.textContent=t;return el; };
+  svg.appendChild(txt(margem.left-8, margem.top+areaH, fmt1(minV), 'end'));
+  svg.appendChild(txt(margem.left-8, margem.top+4, fmt1(maxV), 'end'));
+  pts.forEach((p,i) => { if(i===0||i===pts.length-1||pts.length<=6) svg.appendChild(txt(p.x, h-8, p.data.slice(5), 'middle')); });
+  const last = pts[pts.length-1];
+  svg.appendChild(txt(last.x, last.y-10, fmt1(last.valor)+' kg', 'middle', '#2F4A32', '11'));
+  return svg;
+}
+
+// ============================================================
+// RENDER — DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const kpis = document.getElementById('dash-kpis');
+  kpis.textContent = '';
+  const totAnim = State.animais.length;
+  const totLotes = State.lotes.length;
+  const pesosAtual = State.animais.map(a => a.pesos.length ? a.pesos[a.pesos.length-1].valor : null).filter(v => v!=null);
+  const pesoMedio = pesosAtual.length ? pesosAtual.reduce((a,b) => a+b, 0)/pesosAtual.length : 0;
+  const semPeso60 = State.animais.filter(a => !a.pesos.length || diasEntre(a.pesos[a.pesos.length-1].data, hoje()) > 60).length;
+  const proximas = proximasAplicacoes();
+  const vencidas = proximas.filter(p => p.dias < 0).length;
+  const proximas7 = proximas.filter(p => p.dias >= 0 && p.dias <= 7).length;
+  const totSaude = State.animais.reduce((s,a) => s+a.saude.length, 0);
+  const ultimoHist = State.historico[0];
+  const opcaoOkMaisRecente = ultimoHist ? ultimoHist.opcoes.find(o => o.ok) : null;
+  const custoDia = opcaoOkMaisRecente ? (opcaoOkMaisRecente.custo + ultimoHist.salCusto) : 0;
+
+  const kpi = (label, val, sub, kind) => {
+    const k = el('div.kpi'+(kind?'.'+kind:''));
+    k.appendChild(el('span.label',{text:label}));
+    k.appendChild(el('span.value',{text:val}));
+    if(sub) k.appendChild(el('span.sub-value',{text:sub}));
+    return k;
+  };
+  kpis.appendChild(kpi('Total de animais', String(totAnim), totLotes+' lote(s)'));
+  kpis.appendChild(kpi('Peso médio', fmt(pesoMedio)+' kg', pesosAtual.length+' com peso'));
+  kpis.appendChild(kpi('Vacinas vencidas', String(vencidas), 'aplicações em atraso', vencidas>0?'alert':'ok'));
+  kpis.appendChild(kpi('Vencendo em 7 dias', String(proximas7), 'próximas aplicações', proximas7>0?'warn':'ok'));
+  kpis.appendChild(kpi('Sem pesagem 60d+', String(semPeso60), 'animais', semPeso60>0?'warn':'ok'));
+  kpis.appendChild(kpi('Registros sanitários', String(totSaude), 'no total'));
+  kpis.appendChild(kpi('Custo última formulação', fmtMoeda(custoDia), 'por dia'));
+
+  const alertas = document.getElementById('dash-alertas');
+  alertas.textContent = '';
+  const problemas = [];
+  proximas.filter(p => p.dias < 0).slice(0,5).forEach(p => problemas.push({kind:'alert', msg:`Vacina vencida há ${-p.dias} dia(s): ${p.evento.descricao} — #${p.animal.brinco}`}));
+  proximas.filter(p => p.dias>=0 && p.dias<=7).slice(0,5).forEach(p => problemas.push({kind:'warn', msg:`${p.evento.descricao} em ${p.dias===0?'hoje':p.dias+' dia(s)'} — #${p.animal.brinco}`}));
+  State.lotes.forEach(l => { if(!State.animais.some(a => a.lote_id===l.id)) problemas.push({kind:'warn', msg:`Lote "${l.nome}" está vazio.`}); });
+  State.animais.forEach(a => { if(!a.pesos.length) problemas.push({kind:'warn', msg:`Animal #${a.brinco} sem nenhum registro de peso.`}); });
+  Object.entries(State.ingredientes).forEach(([id,i]) => { if(!i.arquivado && (!i.preco || i.preco<=0)) problemas.push({kind:'warn', msg:`Ingrediente "${i.nome}" está sem preço.`}); });
+
+  if(!problemas.length){
+    alertas.appendChild(el('div.note.ok',{text:'Tudo em ordem — nenhum alerta no momento.'}));
+  } else {
+    problemas.slice(0,12).forEach(p => alertas.appendChild(el('div.note'+(p.kind==='alert'?'':'.warn'), {text:p.msg})));
+  }
+
+  // gráfico peso médio nos últimos 12 pontos
+  const chartDiv = document.getElementById('dash-chart');
+  chartDiv.textContent = '';
+  const pesosPorMes = {};
+  State.animais.forEach(a => a.pesos.forEach(p => {
+    const m = p.data.slice(0,7);
+    if(!pesosPorMes[m]) pesosPorMes[m] = [];
+    pesosPorMes[m].push(p.valor);
+  }));
+  const meses = Object.keys(pesosPorMes).sort().slice(-12);
+  const pontos = meses.map(m => ({data:m, valor: pesosPorMes[m].reduce((a,b)=>a+b,0)/pesosPorMes[m].length}));
+  if(pontos.length < 2){
+    chartDiv.appendChild(el('div.empty',{text:'Registre pesagens em pelo menos dois meses diferentes para ver a evolução.'}));
+  } else {
+    const svg = graficoLinha(pontos, 720, 220);
+    if(svg) chartDiv.appendChild(svg);
+  }
+}
+
+// ============================================================
+// RENDER — REBANHO
+// ============================================================
+function calcGMD(pesos){
+  if(pesos.length<2) return null;
+  const primeiro = pesos[0], ultimo = pesos[pesos.length-1];
+  const dias = diasEntre(primeiro.data, ultimo.data);
+  if(dias<=0) return null;
+  return (ultimo.valor - primeiro.valor) / dias;
+}
+function renderRebanho(){
+  const selLote = document.getElementById('animal-lote');
+  selLote.textContent = '';
+  if(State.lotes.length){
+    State.lotes.forEach(l => selLote.appendChild(el('option',{value:l.id, text:l.nome})));
+  } else {
+    selLote.appendChild(el('option',{value:'', text:'Cadastre um lote primeiro'}));
+  }
+
+  const lista = document.getElementById('lista-lotes');
+  lista.textContent = '';
+  if(!State.lotes.length){
+    lista.appendChild(el('div.empty',{text:'Nenhum lote cadastrado ainda.'})); return;
+  }
+  const busca = State.buscaRebanho.toLowerCase();
+  let lotesOrd = [...State.lotes];
+  if(State.sortRebanho==='tam') lotesOrd.sort((a,b) => State.animais.filter(x=>x.lote_id===b.id).length - State.animais.filter(x=>x.lote_id===a.id).length);
+  else lotesOrd.sort((a,b) => a.nome.localeCompare(b.nome));
+
+  lotesOrd.forEach(lote => {
+    const doLote = State.animais.filter(a => a.lote_id===lote.id).filter(a => !busca || a.brinco.toLowerCase().includes(busca) || nomeCategoria(a.categoria).toLowerCase().includes(busca) || lote.nome.toLowerCase().includes(busca));
+    if(busca && !doLote.length && !lote.nome.toLowerCase().includes(busca)) return;
+    const card = el('div.lote-card');
+    const head = el('div.lote-head');
+    const info = el('div', null, [
+      el('b',{text:lote.nome}),
+      el('div.lote-meta',{text:`${State.animais.filter(a=>a.lote_id===lote.id).length} animal(is)`}),
+    ]);
+    const actionsH = el('div.actions-row');
+    const btnRen = el('button.ghost',{text:'renomear', dataset:{act:'ren-lote', id:lote.id}});
+    const btnDel = el('button.ghost.danger',{text:'remover lote', dataset:{act:'del-lote', id:lote.id}});
+    actionsH.appendChild(btnRen); actionsH.appendChild(btnDel);
+    head.appendChild(info); head.appendChild(actionsH);
+    card.appendChild(head);
+
+    if(!doLote.length){
+      card.appendChild(el('div.empty',{text:'Sem animais neste lote.'}));
+    } else {
+      doLote.forEach(a => card.appendChild(renderAnimalTag(a)));
+    }
+    lista.appendChild(card);
+  });
+}
+
+function renderAnimalTag(a){
+  const tag = el('span.tag');
+  tag.appendChild(el('span.brinco',{text:'#'+a.brinco}));
+  tag.appendChild(document.createTextNode(' · ' + nomeCategoria(a.categoria)));
+  const ultimo = a.pesos.length ? a.pesos[a.pesos.length-1] : null;
+  if(ultimo){
+    tag.appendChild(document.createTextNode(' · '));
+    tag.appendChild(el('span.peso',{text:fmt(ultimo.valor)+' kg'}));
+    const dias = diasEntre(ultimo.data, hoje());
+    if(dias>60) tag.appendChild(el('span.stale',{text:'(há '+dias+'d)'}));
+    const gmd = calcGMD(a.pesos);
+    if(gmd!=null && gmd>0) tag.appendChild(el('span.gmd',{text:'GMD '+fmt(gmd)+' kg/d'}));
+  } else {
+    tag.appendChild(document.createTextNode(' · sem peso'));
+  }
+  if(a.saude.length){
+    tag.appendChild(el('span.saude-badge',{text:a.saude.length+' sanit.'}));
+  }
+  ['pesar','editar','duplicar','gráfico','remover'].forEach(act => {
+    if(act==='gráfico' && a.pesos.length<2) return;
+    const btn = el('button.ghost'+(act==='remover'?'.danger':''), {text:act, dataset:{act:'ani-'+act, id:a.id}});
+    tag.appendChild(btn);
+  });
+  return tag;
+}
+
+// ============================================================
+// RENDER — SANIDADE
+// ============================================================
+function renderSanidade(){
+  const sel = document.getElementById('saude-animal');
+  const antes = sel.value || State.saudeAnimalAtual;
+  sel.textContent = '';
+  if(State.animais.length){
+    State.animais.forEach(a => sel.appendChild(el('option',{value:a.id, text:'#'+a.brinco+' — '+nomeCategoria(a.categoria)})));
+    if(antes && State.animais.some(a => a.id===antes)) sel.value = antes;
+    State.saudeAnimalAtual = sel.value;
+  } else {
+    sel.appendChild(el('option',{value:'', text:'Cadastre um animal primeiro'}));
+  }
+
+  const prox = document.getElementById('lista-proximas');
+  prox.textContent = '';
+  const items = proximasAplicacoes();
+  if(!items.length){ prox.appendChild(el('div.empty',{text:'Nenhuma próxima aplicação cadastrada.'})); }
+  else {
+    items.slice(0,10).forEach(p => {
+      const div = el('div.hist-card');
+      const status = p.dias<0 ? 'alert' : p.dias<=7 ? 'warn' : 'ok';
+      const label = p.dias<0 ? `vencida há ${-p.dias}d` : p.dias===0 ? 'hoje' : `em ${p.dias}d`;
+      const head = el('div.lote-head');
+      const info = el('div', null, [
+        el('b', null, [
+          el('span.status-dot.'+status), document.createTextNode(p.evento.descricao),
+        ]),
+        el('div.lote-meta',{text:`#${p.animal.brinco} · ${p.evento.tipo} · ${label} (${p.evento.proxima})`}),
+      ]);
+      head.appendChild(info);
+      div.appendChild(head);
+      prox.appendChild(div);
+    });
+  }
+
+  const lista = document.getElementById('lista-saude');
+  lista.textContent = '';
+  const a = State.animais.find(x => x.id===sel.value);
+  if(!a || !a.saude.length){ lista.appendChild(el('div.empty',{text:'Nenhum registro para este animal.'})); return; }
+  const tipoClass = t => t.toLowerCase().includes('vac')?'vac':t.toLowerCase().includes('verm')?'verm':t.toLowerCase().includes('doen')?'doe':'out';
+  [...a.saude].sort((x,y) => y.data.localeCompare(x.data)).forEach(s => {
+    const card = el('div.hist-card');
+    const head = el('div.lote-head');
+    const info = el('div', null, [
+      el('b', null, [ el('span.saude-tipo.'+tipoClass(s.tipo), {text:s.tipo}), document.createTextNode(s.descricao) ]),
+      el('div.lote-meta',{text: (s.proxima?`Próxima: ${s.proxima}`:'') + (s.carencia?`  · Carência ${s.carencia}d`:'')}),
+    ]);
+    const actionsH = el('div.actions-row');
+    actionsH.appendChild(el('span.lote-meta',{text:s.data, style:'margin-right:8px;font-family:IBM Plex Mono,monospace'}));
+    actionsH.appendChild(el('button.ghost.danger',{text:'remover', dataset:{act:'del-saude', animal:a.id, ev:s.id}}));
+    head.appendChild(info); head.appendChild(actionsH);
+    card.appendChild(head);
+    lista.appendChild(card);
+  });
+}
+
+// ============================================================
+// RENDER — RAÇÃO (seletores)
+// ============================================================
+function renderRacaoSeletores(){
+  const sel = document.getElementById('racao-alvo');
+  const antes = sel.value;
+  sel.textContent = '';
+  const gCat = el('optgroup',{label:'Por categoria'});
+  Object.entries(CATEGORIAS).forEach(([k,c]) => gCat.appendChild(el('option',{value:'cat:'+k, text:c.nome})));
+  sel.appendChild(gCat);
+  if(State.animais.length){
+    const gAni = el('optgroup',{label:'Por animal cadastrado'});
+    State.animais.forEach(a => gAni.appendChild(el('option',{value:'ani:'+a.id, text:'#'+a.brinco+' — '+nomeCategoria(a.categoria)})));
+    sel.appendChild(gAni);
+  }
+  if(antes) sel.value = antes;
+
+  const volumosos = ingredientesPorTipo('volumoso');
+  const concentrados = ingredientesPorTipo('concentrado');
+  let precisaSalvar = false;
+  [0,1].forEach(i => {
+    const cfg = State.receitaConfig[i] || RECEITAS_PADRAO[i];
+    const selVol = document.getElementById('rec'+i+'-volumoso');
+    const selA = document.getElementById('rec'+i+'-c1');
+    const selB = document.getElementById('rec'+i+'-c2');
+    [selVol,selA,selB].forEach(s => s.textContent='');
+    volumosos.forEach(([id,ing]) => selVol.appendChild(el('option',{value:id, text:ing.nome})));
+    concentrados.forEach(([id,ing]) => { selA.appendChild(el('option',{value:id, text:ing.nome})); selB.appendChild(el('option',{value:id, text:ing.nome})); });
+
+    const volValido = State.ingredientes[cfg.volumoso] && !State.ingredientes[cfg.volumoso].arquivado;
+    const c1Valido = State.ingredientes[cfg.c1] && !State.ingredientes[cfg.c1].arquivado;
+    const c2Valido = State.ingredientes[cfg.c2] && !State.ingredientes[cfg.c2].arquivado;
+    if(volValido) selVol.value = cfg.volumoso;
+    if(c1Valido) selA.value = cfg.c1;
+    if(c2Valido) selB.value = cfg.c2;
+
+    // Se o ingrediente salvo não existe mais (removido/arquivado), o select já caiu para o
+    // primeiro disponível — sincroniza State.receitaConfig com isso, para não deixar um id
+    // "fantasma" pendurado que travaria o cálculo até o produtor mexer manualmente no seletor.
+    if((!volValido && volumosos.length) || (!c1Valido && concentrados.length) || (!c2Valido && concentrados.length)){
+      precisaSalvar = true;
+      State.receitaConfig[i] = { volumoso: selVol.value, c1: selA.value, c2: selB.value };
+    }
+  });
+  if(precisaSalvar) salvarReceitas();
+}
+function coletarReceitas(){
+  const novaConfig = [0,1].map(i => ({
+    volumoso: document.getElementById('rec'+i+'-volumoso').value,
+    c1: document.getElementById('rec'+i+'-c1').value,
+    c2: document.getElementById('rec'+i+'-c2').value,
+  }));
+  for(let i=0;i<2;i++){
+    if(novaConfig[i].c1 && novaConfig[i].c1 === novaConfig[i].c2){
+      UI.toast(`Na Opção ${i+1}, "Concentrado A" e "Concentrado B" não podem ser o mesmo ingrediente.`, 'warn');
+      renderRacaoSeletores(); // desfaz a mudança na tela, voltando à última configuração válida
+      return;
+    }
+  }
+  State.receitaConfig = novaConfig;
+  salvarReceitas();
+}
+
+// ============================================================
+// RENDER — INGREDIENTES
+// ============================================================
+function renderIngredientes(){
+  const wrap = document.getElementById('tabela-ingredientes-wrap');
+  wrap.textContent = '';
+  const tabela = el('table.data');
+  const thead = el('thead', null, [el('tr', null, [
+    el('th',{text:'Ingrediente'}), el('th',{text:'Tipo'}),
+    el('th',{text:'PB %'}), el('th',{text:'NDT %'}), el('th',{text:'FDN %'}), el('th',{text:'MS %'}),
+    el('th',{text:'Preço R$/kg'}), el('th',{text:''}),
+  ])]);
+  const tbody = el('tbody');
+  const busca = State.buscaIngredientes.toLowerCase();
+  Object.entries(State.ingredientes).forEach(([id,ing]) => {
+    if(!State.mostrarArquivados && ing.arquivado) return;
+    if(State.filtroIngTipo && ing.tipo !== State.filtroIngTipo) return;
+    if(busca && !ing.nome.toLowerCase().includes(busca)) return;
+    const tr = el('tr', {class: ing.arquivado?'arquivado':''});
+    tr.appendChild(el('td',{text:ing.nome, title:ing.obs||''}));
+    tr.appendChild(el('td',{text:TIPO_LABEL[ing.tipo]||ing.tipo}));
+    tr.appendChild(numCell(id,'pb',ing.pb, ing.tipo==='mineral'));
+    tr.appendChild(numCell(id,'ndt',ing.ndt, ing.tipo==='mineral'));
+    tr.appendChild(numCell(id,'fdn',ing.fdn, false));
+    tr.appendChild(numCell(id,'ms',ing.ms, false));
+    tr.appendChild(numCell(id,'preco',ing.preco, false, 0.01));
+    const acts = el('td');
+    acts.appendChild(el('button.ghost',{text:ing.arquivado?'reativar':'arquivar', dataset:{act:'toggle-arq', id}}));
+    acts.appendChild(document.createTextNode(' '));
+    acts.appendChild(el('button.ghost',{text:'duplicar', dataset:{act:'dup-ing', id}}));
+    if(!ing.protegido){
+      acts.appendChild(document.createTextNode(' '));
+      acts.appendChild(el('button.ghost.danger',{text:'remover', dataset:{act:'del-ing', id}}));
+    }
+    tr.appendChild(acts);
+    tbody.appendChild(tr);
+  });
+  if(!tbody.children.length){
+    tbody.appendChild(el('tr', null, [el('td',{colspan:8}, [el('div.empty',{text:'Nenhum ingrediente com estes filtros.'})])]));
+  }
+  tabela.appendChild(thead); tabela.appendChild(tbody);
+  wrap.appendChild(tabela);
+}
+function numCell(id, campo, valor, dash, step){
+  const td = el('td',{class:'num'});
+  if(dash){ td.textContent='—'; return td; }
+  const inp = el('input',{type:'number', min:0, max:campo==='preco'?9999:100, step:step||0.5, value:valor, dataset:{act:'ing-num', id, campo}});
+  td.appendChild(inp); return td;
+}
+
+// ============================================================
+// RENDER — HISTÓRICO
+// ============================================================
+function renderHistorico(){
+  const lista = document.getElementById('lista-historico');
+  lista.textContent = '';
+  const busca = State.buscaHistorico.toLowerCase();
+  const filtrados = State.historico.filter(h => !busca ||
+    (h.rotulo||nomeCategoria(h.categoria)).toLowerCase().includes(busca) ||
+    (h.data||'').includes(busca));
+  if(!filtrados.length){
+    lista.appendChild(el('div.empty',{text:State.historico.length?'Nada corresponde à busca.':'Nenhuma formulação salva. Calcule na aba Ração e clique em "Salvar no histórico".'}));
+  } else {
+    const barra = el('div.actions-row', {style:'margin-bottom:10px'});
+    barra.appendChild(el('button.secondary',{text:'Exportar CSV', dataset:{act:'exp-csv'}}));
+    lista.appendChild(barra);
+    filtrados.forEach(h => lista.appendChild(renderHistoricoItem(h)));
+  }
+}
+function renderHistoricoItem(h){
+  const card = el('div.hist-card');
+  const head = el('div.lote-head');
+  const info = el('div', null, [
+    el('b',{text:h.rotulo || nomeCategoria(h.categoria)}),
+    el('div.lote-meta',{text:`${h.data} · Peso ${fmt(h.peso)} kg · GPD ${fmt(h.gpd)} kg/d · MS ${fmt(h.cmsTotal)} kg/d`}),
+  ]);
+  const actionsH = el('div.actions-row');
+  actionsH.appendChild(el('button.ghost',{text:'imprimir', dataset:{act:'hist-print', id:h.id}}));
+  actionsH.appendChild(el('button.ghost.danger',{text:'remover', dataset:{act:'hist-del', id:h.id}}));
+  head.appendChild(info); head.appendChild(actionsH);
+  card.appendChild(head);
+
+  h.opcoes.forEach((op, i) => {
+    if(!op.ok){
+      const item = el('div.lote-meta', {text: `Opção ${i+1}: não foi possível calcular — ${op.motivo}`});
+      item.style.color = 'var(--alert)';
+      card.appendChild(item);
+      return;
+    }
+    const c = op.custo + h.salCusto;
+    const falha = !op.metaPb || !op.metaNdt;
+    const texto = `Opção ${i+1} (${fmtMoeda(c)}/d, PB ${fmt1(op.pb)}%, NDT ${fmt1(op.ndt)}%): ${op.volumoso.nome} ${fmt(op.volumoso.kg)}kg, ${op.concentrado.map(ing => ing.nome+' '+fmt(ing.kg)+'kg').join(', ')}`;
+    const item = el('div.lote-meta', {text: texto});
+    if(falha) item.style.color = 'var(--alert)';
+    card.appendChild(item);
+  });
+  
+  return card;
+}
+
+// ============================================================
+// RENDER — BACKUP
+// ============================================================
+function renderBackups(){
+  const lista = document.getElementById('lista-backups');
+  lista.textContent = '';
+  const backups = Storage.ler(CHAVES.backups, []) || [];
+  if(!backups.length){ lista.appendChild(el('div.empty',{text:'Ainda sem backups automáticos. Faça uma alteração e um backup será criado.'})); return; }
+  backups.forEach(b => {
+    const div = el('div.backup-item');
+    const info = el('div', null, [
+      el('div',{text:new Date(b.ts).toLocaleString('pt-BR')}),
+      el('div.meta',{text:`${(b.dados.lotes||[]).length} lote(s) · ${(b.dados.animais||[]).length} animal(is) · ${(b.dados.historico||[]).length} formulações`}),
+    ]);
+    const acts = el('div.actions-row');
+    acts.appendChild(el('button.secondary',{text:'restaurar', dataset:{act:'bk-restore', ts:b.ts}}));
+    div.appendChild(info); div.appendChild(acts);
+    lista.appendChild(div);
+  });
+}
+
+// ============================================================
+// RENDER — ALL
+// ============================================================
+function renderAll(){
+  renderDashboard();
+  renderRebanho();
+  renderSanidade();
+  renderRacaoSeletores();
+  selecionarAlvo();
+  renderIngredientes();
+  renderHistorico();
+  renderBackups();
+}
+
+// ============================================================
+// GRÁFICO INDIVIDUAL DO ANIMAL (modal)
+// ============================================================
+function abrirGraficoAnimal(id){
+  const a = State.animais.find(x => x.id===id); if(!a || a.pesos.length<2) return;
+  const body = el('div');
+  body.appendChild(el('p.sub',{text:nomeCategoria(a.categoria)+' · '+a.pesos.length+' pesagens'}));
+  const svg = graficoLinha(a.pesos, 520, 240); if(svg) body.appendChild(svg);
+  const gmd = calcGMD(a.pesos);
+  if(gmd!=null) body.appendChild(el('p',{style:'margin-top:8px', text:`Ganho médio diário: ${fmt(gmd)} kg/dia`}));
+  UI.modal({title:`Evolução — #${a.brinco}`, body, actions:[{label:'Fechar', kind:'ghost'}]});
+}
+
+// ============================================================
+// EVENTOS (delegação)
+// ============================================================
+function bindEvents(){
+  // nav
+  document.querySelectorAll('nav button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+  }));
+
+  // botões principais
+  document.getElementById('btn-criar-lote').addEventListener('click', criarLote);
+  document.getElementById('btn-criar-animal').addEventListener('click', criarAnimal);
+  document.getElementById('btn-registrar-saude').addEventListener('click', registrarSaude);
+  document.getElementById('btn-calcular').addEventListener('click', calcularFormulacao);
+  document.getElementById('btn-add-ingrediente').addEventListener('click', adicionarIngrediente);
+  document.getElementById('btn-exportar').addEventListener('click', exportarDados);
+  document.getElementById('btn-importar').addEventListener('click', () => document.getElementById('importar-arquivo').click());
+  document.getElementById('importar-arquivo').addEventListener('change', (e) => { importarDados(e.target.files[0]); e.target.value=''; });
+  
+  // Novos botões de limpeza
+  document.getElementById('btn-limpar-backups')?.addEventListener('click', () => {
+    UI.confirmar({
+      title: 'Limpar backups',
+      desc: 'Deseja remover todos os backups automáticos para liberar espaço?',
+      dangerLabel: 'Limpar',
+      onConfirm: () => {
+        Storage.limparBackups();
+        renderBackups();
+        UI.toast('Backups removidos');
+      }
+    });
+  });
+  
+  document.getElementById('btn-limpar-historico')?.addEventListener('click', () => {
+    UI.confirmar({
+      title: 'Limpar histórico',
+      desc: 'Deseja remover todas as formulações salvas no histórico?',
+      dangerLabel: 'Limpar',
+      onConfirm: () => {
+        State.historico = [];
+        salvarHistorico();
+        renderHistorico();
+        UI.toast('Histórico limpo');
+      }
+    });
+  });
+  document.getElementById('racao-alvo').addEventListener('change', selecionarAlvo);
+  [0,1].forEach(i => ['volumoso','c1','c2'].forEach(k => document.getElementById('rec'+i+'-'+k).addEventListener('change', coletarReceitas)));
+
+  // toolbars
+  document.getElementById('busca-rebanho').addEventListener('input', e => { State.buscaRebanho = e.target.value; renderRebanho(); });
+  document.getElementById('ordem-rebanho').addEventListener('change', e => { State.sortRebanho = e.target.value; renderRebanho(); });
+  document.getElementById('busca-ingredientes').addEventListener('input', e => { State.buscaIngredientes = e.target.value; renderIngredientes(); });
+  document.getElementById('filtro-ingredientes-tipo').addEventListener('change', e => { State.filtroIngTipo = e.target.value; renderIngredientes(); });
+  document.getElementById('mostrar-arquivados').addEventListener('change', e => { State.mostrarArquivados = e.target.checked; renderIngredientes(); });
+  document.getElementById('busca-historico').addEventListener('input', e => { State.buscaHistorico = e.target.value; renderHistorico(); });
+  document.getElementById('saude-animal').addEventListener('change', e => { State.saudeAnimalAtual = e.target.value; renderSanidade(); });
+
+  // modal
+  document.getElementById('modal-close').addEventListener('click', UI.fecharModal);
+  document.getElementById('modal-generic').addEventListener('click', e => { if(e.target.id==='modal-generic') UI.fecharModal(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') UI.fecharModal(); });
+
+  // delegação global
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]'); if(!t) return;
+    const act = t.dataset.act, id = t.dataset.id;
+    if(act==='del-lote') removerLote(id);
+    else if(act==='ren-lote') editarLoteNome(id);
+    else if(act==='ani-pesar') registrarPeso(id);
+    else if(act==='ani-editar') editarAnimal(id);
+    else if(act==='ani-duplicar') duplicarAnimal(id);
+    else if(act==='ani-gráfico') abrirGraficoAnimal(id);
+    else if(act==='ani-remover') removerAnimal(id);
+    else if(act==='del-saude') removerSaude(t.dataset.animal, t.dataset.ev);
+    else if(act==='toggle-arq'){ State.ingredientes[id].arquivado = !State.ingredientes[id].arquivado; if(State.ingredientes[id].protegido) State.ingredientes[id].arquivado=false; salvarIngredientes(); renderAll(); }
+    else if(act==='dup-ing') duplicarIngrediente(id);
+    else if(act==='del-ing') removerIngrediente(id);
+    else if(act==='hist-print'){ const h = State.historico.find(x => x.id===id); if(h) imprimirFormulacao(h); }
+    else if(act==='hist-del') removerHistorico(id);
+    else if(act==='exp-csv') exportarHistoricoCSV();
+    else if(act==='bk-restore') restaurarBackup(t.dataset.ts);
+  });
+  document.addEventListener('change', e => {
+    const t = e.target.closest('[data-act]'); if(!t) return;
+    if(t.dataset.act==='ing-num') atualizarIngredienteCampo(t.dataset.id, t.dataset.campo, t.value);
+  });
+
+  // PWA install
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    document.getElementById('install-btn').classList.add('show');
+  });
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice.catch(() => {});
+    deferredPrompt = null;
+    document.getElementById('install-btn').classList.remove('show');
+  });
+}
+
+// ============================================================
+// PWA: service worker (com guarda de preview)
+// ============================================================
+function registrarSW(){
+  if(!('serviceWorker' in navigator)) return;
+  const host = location.hostname;
+  const preview = window.top !== window.self ||
+    host.startsWith('id-preview--') || host.startsWith('preview--') ||
+    host === 'lovableproject.com' || host.endsWith('.lovableproject.com') ||
+    host === 'lovableproject-dev.com' || host.endsWith('.lovableproject-dev.com') ||
+    host === 'beta.lovable.dev' || host.endsWith('.beta.lovable.dev') ||
+    location.search.includes('sw=off');
+  if(preview){
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => { if(r.active && r.active.scriptURL.endsWith('/sw.js')) r.unregister(); }));
+    return;
+  }
+  navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW falhou', err));
+}
+
+// ============================================================
+// INIT
+// ============================================================
+bindEvents();
+carregar();
+registrarSW();
+
+})();
+</script>
+
+
+</body></html>
